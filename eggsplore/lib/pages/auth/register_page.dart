@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:eggsplore/widget/auth_extras.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:eggsplore/app_routes.dart';
 import 'package:eggsplore/base/auth_base.dart';
@@ -70,9 +71,9 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
   Widget build(BuildContext context) {
     final spacing = Appsized(context);
     return AuthPage(
-      title: "Register",
-      accentTitle: "Account",
-      subtitle: "Set your account",
+      title: "Daftar ",
+      accentTitle: AppStrings.account,
+      subtitle: "Buat akunmu dulu!",
       imagePaths: AppImages.fourthLogo,
       fields: [
         Row(
@@ -107,7 +108,16 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
           title: AppStrings.password,
         ),
       ],
-      buttonText: _isLoading ? "Loading..." : "Register",
+      extra: const AuthNote(
+        plain: true,
+        text: 'Dengan mendaftar, kamu setuju dengan syarat penggunaan Eggsplore.',
+      ),
+      footer: AuthFooterLink(
+        text: 'Sudah punya akun?',
+        action: 'Masuk',
+        onTap: () => Navigator.pushReplacementNamed(context, AppRoutes.login),
+      ),
+      buttonText: _isLoading ? "Memuat..." : "Daftar",
       onButtonPressed: _isLoading ? null : _handleRegister,
     );
   }

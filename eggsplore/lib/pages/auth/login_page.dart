@@ -65,7 +65,6 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             ),
           ),
         ),
-        const SizedBox(height: 90),
       ],
       buttonText: _isLoading ? AppStrings.loading : AppStrings.login,
       onButtonPressed: _isLoading

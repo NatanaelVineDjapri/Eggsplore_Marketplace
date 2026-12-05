@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:eggsplore/app_routes.dart';
+import 'package:eggsplore/constants/colors.dart';
 
 class CustomBottomNavBar extends StatelessWidget {
   final int currentIndex;
@@ -14,15 +15,12 @@ class CustomBottomNavBar extends StatelessWidget {
         Navigator.pushReplacementNamed(context, AppRoutes.homepage);
         break;
       case 1:
-        Navigator.pushReplacementNamed(context, AppRoutes.cart);
-        break;
-      case 2:
         Navigator.pushReplacementNamed(context, AppRoutes.trending);
         break;
-      case 3:
+      case 2:
         Navigator.pushReplacementNamed(context, AppRoutes.notifications);
         break;
-      case 4:
+      case 3:
         Navigator.pushReplacementNamed(context, AppRoutes.profile);
         break;
     }
@@ -32,28 +30,28 @@ class CustomBottomNavBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
+        color: AppColors.surface,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            offset: const Offset(0, -6),
-            blurRadius: 10,
+            color: Colors.black.withOpacity(0.08),
+            offset: const Offset(0, -2),
+            blurRadius: 12,
           ),
         ],
       ),
       child: BottomNavigationBar(
         type: BottomNavigationBarType.fixed,
         currentIndex: currentIndex,
-        selectedItemColor: Colors.orange,
-        unselectedItemColor: Colors.grey,
+        backgroundColor: AppColors.surface,
+        elevation: 0,
+        selectedItemColor: AppColors.primary,
+        unselectedItemColor: AppColors.muted,
+        selectedLabelStyle: const TextStyle(fontWeight: FontWeight.w700),
         onTap: (index) => _onItemTapped(context, index),
         items: const [
           BottomNavigationBarItem(
             icon: Icon(Icons.home, size: 28),
             label: "Home",
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.shopping_cart, size: 28),
-            label: "Cart",
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.trending_up, size: 28),

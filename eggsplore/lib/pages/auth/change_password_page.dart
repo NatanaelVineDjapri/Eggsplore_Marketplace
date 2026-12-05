@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:eggsplore/widget/auth_extras.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:eggsplore/app_routes.dart';
 import 'package:eggsplore/base/auth_base.dart';
@@ -66,9 +67,9 @@ class _ChangePasswordPageState extends ConsumerState<ChangePasswordPage> {
   Widget build(BuildContext context) {
     final spacing = Appsized(context);
     return AuthPage(
-      title: "Forgot Your ",
+      title: "Lupa ",
       accentTitle: AppStrings.password,
-      subtitle: "Time to update your password!",
+      subtitle: "Saatnya perbarui passwordmu!",
       imagePaths: AppImages.forgetPassLogo,
       fields: [
         Row(
@@ -97,9 +98,18 @@ class _ChangePasswordPageState extends ConsumerState<ChangePasswordPage> {
           prefixIcon: const Icon(Icons.email),
           width: MediaQuery.of(context).size.width * 0.8,
         ),
-        const SizedBox(height: 65),
       ],
-      buttonText: _isLoading ? "Loading..." : "Continue",
+      extra: const AuthNote(
+        text:
+            'Masukkan nama dan email akunmu. Setelah dicocokkan, kamu bisa '
+            'langsung membuat password baru.',
+      ),
+      footer: AuthFooterLink(
+        text: 'Ingat passwordmu?',
+        action: 'Masuk',
+        onTap: () => Navigator.pushReplacementNamed(context, AppRoutes.login),
+      ),
+      buttonText: _isLoading ? "Memuat..." : "Lanjut",
       onButtonPressed: _isLoading ? null : _handleContinue,
     );
   }

@@ -1,4 +1,5 @@
 import 'package:eggsplore/app_routes.dart';
+import 'package:eggsplore/widget/auth_extras.dart';
 import 'package:eggsplore/widget/bottomAuth.dart';
 import 'package:eggsplore/bar/buttom_banner.dart';
 import 'package:eggsplore/constants/text_string.dart';
@@ -67,26 +68,34 @@ class WelcomeScreen extends StatelessWidget {
                 ),
               ),
 
-            SizedBox(height: spacing.xl),
+              SizedBox(height: spacing.xl),
 
               //login button
-            BottomAuth(
-              text: AppStrings.login,
-              onPressed: (){
-                Navigator.pushNamed(context, AppRoutes.login);
-              },
-            ),
-
-            SizedBox(height: spacing.lg,),
-              //register button
-            BottomAuth(
-              text: AppStrings.register,
-              backgroundColor: Colors.white,
-              textColor: Colors.black,
-              onPressed: (){
-                Navigator.pushNamed(context, AppRoutes.register);
-              },
-             ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 36),
+                child: Column(
+                  children: [
+                    BottomAuth(
+                      text: AppStrings.login,
+                      onPressed: () {
+                        Navigator.pushNamed(context, AppRoutes.login);
+                      },
+                    ),
+                    const SizedBox(height: 14),
+                    //register button
+                    BottomAuth(
+                      text: AppStrings.register,
+                      backgroundColor: Colors.white,
+                      textColor: Colors.black,
+                      onPressed: () {
+                        Navigator.pushNamed(context, AppRoutes.register);
+                      },
+                    ),
+                    const SizedBox(height: 18),
+                    const AuthPerks(compact: true),
+                  ],
+                ),
+              ),
             ],
           ),
         ),

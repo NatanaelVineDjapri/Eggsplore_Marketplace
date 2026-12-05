@@ -12,18 +12,12 @@ class titleBar extends StatelessWidget implements PreferredSizeWidget {
     return AppBar(
       backgroundColor: AppColors.primary,
       automaticallyImplyLeading: false,
-      title: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 3),
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(50),
-        ),
-        child: Text(
-          title.toUpperCase(),
-          style: AppTextStyle.mainTitle.copyWith(
-            color: AppColors.primary,
-            fontWeight: FontWeight.bold,
-          ),
+      elevation: 0,
+      title: Text(
+        title,
+        style: AppTextStyle.mainTitle.copyWith(
+          color: Colors.white,
+          fontSize: 19,
         ),
       ),
       centerTitle: true,

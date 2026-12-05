@@ -4,31 +4,31 @@ class AppStrings {
   static const String appTagLine = "Explore the world of eggs";
 
   //Authentication
-  static const String welcomeBack = "Welcome Back!";
-  static const String introTitle_1 = "Ready to ";
+  static const String welcomeBack = "Selamat datang kembali";
+  static const String introTitle_1 = "Siap ";
   static const String introTitle_2 = "Eggsplore? ";
   static const String introSub =
-      "Discover millions of unique and high-quality products from trusted sellers. Your shopping adventure starts here!";
-  static const String login = "Login ";
-  static const String register = "Register";
-  static const String loading = "Loading...";
-  static const String formNull = "Email and password cannot be empty.";
+      "Temukan jutaan produk unik dan berkualitas dari penjual terpercaya. Petualangan belanjamu dimulai dari sini!";
+  static const String login = "Masuk ";
+  static const String register = "Daftar";
+  static const String loading = "Memuat...";
+  static const String formNull = "Email dan password tidak boleh kosong.";
   static const String failLogin =
-      "Login failed. Please check your email and password.";
-  static const String WelcomeApp = "Welcome Back,";
-  static const String account = "Account";
-  static const String loginSub = "Welcome back to the app!";
-  static const String registerSub = "Set your account!";
-  static const String firstName = "First Name";
-  static const String lastName = "Last Name";
-  static const String email = "Email Addres";
+      "Login gagal. Periksa kembali email dan passwordmu.";
+  static const String WelcomeApp = "Selamat datang kembali,";
+  static const String account = "Akun";
+  static const String loginSub = "Selamat datang kembali di Eggsplore!";
+  static const String registerSub = "Buat akunmu dulu!";
+  static const String firstName = "Nama Depan";
+  static const String lastName = "Nama Belakang";
+  static const String email = "Alamat Email";
   static const String password = "Password";
-  static const String newPassword = "New Password";
-  static const String confirmPassword = "Confirm Password";
-  static const String forgetPassword = "Forgot Password?";
-  static const String notRegister = "Not registered yet?";
-  static const String createAccount = " Create Account";
-  static const String signIn = "Sign In";
+  static const String newPassword = "Password Baru";
+  static const String confirmPassword = "Konfirmasi Password";
+  static const String forgetPassword = "Lupa Password?";
+  static const String notRegister = "Belum punya akun?";
+  static const String createAccount = " Daftar Sekarang";
+  static const String signIn = "Masuk";
 
   // Profile
   static const String myWishlist = "My Wishlist";
@@ -121,10 +121,10 @@ class AppStrings {
   static const String notificationHeader = "NOTIFICATION";
   //buttombanner
   static const List<String> bottomBannerText = [
-    "Hatch.",
-    "Browse.",
-    "Discover.",
-    "Purchase.",
-    "Smile.",
+    "Menetas.",
+    "Jelajahi.",
+    "Temukan.",
+    "Belanja.",
+    "Senyum.",
   ];
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:eggsplore/widget/auth_extras.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:eggsplore/app_routes.dart';
 import 'package:eggsplore/base/auth_base.dart';
@@ -71,9 +72,9 @@ class _NewPasswordPageState extends ConsumerState<NewPasswordPage> {
   Widget build(BuildContext context) {
     final spacing = Appsized(context);
     return AuthPage(
-      title: "Input a new",
-      accentTitle: "Password",
-      subtitle: "Let's set a new password for you!",
+      title: "Buat",
+      accentTitle: "Password Baru",
+      subtitle: "Yuk, atur password barumu!",
       imagePaths: AppImages.forgetPassLogo,
       fields: [
         passwordForm(
@@ -85,9 +86,14 @@ class _NewPasswordPageState extends ConsumerState<NewPasswordPage> {
           controller: confirmPasswordController,
           title: AppStrings.confirmPassword,
         ),
-        const SizedBox(height: 62),
       ],
-      buttonText: _isLoading ? "Loading..." : "Update",
+      extra: const AuthNote(
+        icon: Icons.lightbulb_outline,
+        text:
+            'Pakai kombinasi huruf, angka, dan simbol supaya akunmu lebih aman. '
+            'Jangan gunakan password yang sama dengan akun lain.',
+      ),
+      buttonText: _isLoading ? "Memuat..." : "Simpan",
       onButtonPressed: _isLoading ? null : _handleUpdate,
     );
   }

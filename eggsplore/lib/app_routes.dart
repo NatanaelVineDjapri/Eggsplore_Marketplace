@@ -13,18 +13,14 @@ import 'package:eggsplore/pages/trending_page.dart';
 import 'package:eggsplore/pages/search_page.dart';
 import 'package:eggsplore/pages/shop_result_page.dart';
 import 'package:eggsplore/pages/notification_page.dart';
-import 'package:eggsplore/pages/product_page.dart';
-import 'package:eggsplore/pages/shop_profile_page.dart';
 import 'package:flutter/material.dart';
 import 'package:eggsplore/pages/cart_page.dart';
-import 'package:eggsplore/pages/detail_product_page.dart';
 import 'package:eggsplore/pages/chat_page.dart';
 import 'package:eggsplore/pages/checkout_page.dart';
 import 'package:eggsplore/pages/profile/transaction_page.dart';
 import 'package:eggsplore/pages/profile/on_process_page.dart';
 import 'package:eggsplore/pages/profile/sent_page.dart';
 import 'package:eggsplore/pages/profile/reviews_page.dart';
-import 'package:eggsplore/pages/profile/delivery_tracking_page.dart';
 
 class AppRoutes {
   static const String welcome = '/';
@@ -43,7 +39,6 @@ class AppRoutes {
   static const String search = '/search';
   static const String shopresult = '/shopresult';
   static const String notifications = '/notifications';
-  static const String product = '/product';
   static const String shopProfile = '/shop-profile';
   static const String detailProduct = '/detail-product';
   static const String chat = '/chat';
@@ -52,7 +47,6 @@ class AppRoutes {
   static const String onProcess = '/on-process';
   static const String sent = '/sent';
   static const String reviews = '/reviews';
-  static const String deliveryTracking = '/delivery-tracking';
 
   static Map<String, WidgetBuilder> routes = {
     welcome: (context) => const WelcomeScreen(),
@@ -68,17 +62,15 @@ class AppRoutes {
     profile: (context) => const ProfilePage(),
     cart: (context) => const CartPage(),
     trending: (context) => const TrendingPage(),
-    shopresult: (context) => const ShopResultPage(query: ""),
+    shopresult: (context) => const ShopListPage(),
     notifications: (context) => const NotificationsPage(),
     search: (context) => const SearchPage(query: ""),
-    product: (context) => const ProductPage(),
     // shopProfile: (context) => const ShopProfilePage(query:""),
     chat: (context) => const ChatPage(),
     transaction: (context) => const TransactionPage(),
     onProcess: (context) => const OnProcessPage(),
     sent: (context) => const SentPage(),
     reviews: (context) => const ReviewsPage(),
-    deliveryTracking: (context) => const DeliveryTrackingPage(),
     // checkout: (context) => const CheckoutPage(),
     checkout: (context) => const CheckoutPage(itemsToCheckout: []),
   };

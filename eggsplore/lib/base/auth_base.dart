@@ -17,6 +17,12 @@ class AuthPage extends StatelessWidget {
   final List<Widget> fields;
   final String buttonText;
   final String? footerText;
+
+  /// Konten tambahan di antara form dan tombol (tampil bila keyboard tertutup).
+  final Widget? extra;
+
+  /// Footer pengganti "Belum punya akun?" (dipakai bila [footerText] null).
+  final Widget? footer;
   final VoidCallback? onButtonPressed;
   final String imagePaths;
 
@@ -28,6 +34,8 @@ class AuthPage extends StatelessWidget {
     required this.fields,
     required this.buttonText,
     this.footerText,
+    this.extra,
+    this.footer,
     this.onButtonPressed,
     required this.imagePaths,
   });
@@ -81,14 +89,21 @@ class AuthPage extends StatelessWidget {
                       right: 45,
                       top: 40,
                     ),
-                    child: Column(
+                    child: SingleChildScrollView(
+                     padding: const EdgeInsets.only(bottom: 24),
+                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (finalAccentTitle != 'Account')
+                        if (finalAccentTitle != AppStrings.account)
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(title, style: AppTextStyle.mainTitle),
+                              Text(
+                                title,
+                                style: AppTextStyle.mainTitle.copyWith(
+                                  fontSize: Appsized.fontxxl,
+                                ),
+                              ),
                               Text(
                                 finalAccentTitle,
                                 style: AppTextStyle.accentTitle,
@@ -107,7 +122,12 @@ class AuthPage extends StatelessWidget {
                         SizedBox(height: spacing.xl),
 
                         ...fields,
-                        const SizedBox(height: 50),
+                        if (extra != null && !isKeyboardVisible) ...[
+                          const SizedBox(height: 18),
+                          extra!,
+                          const SizedBox(height: 22),
+                        ] else
+                          const SizedBox(height: 32),
 
                         Column(
                           children: [
@@ -139,10 +159,14 @@ class AuthPage extends StatelessWidget {
                                   ),
                                 ),
                               ),
+                            ] else if (footer != null && !isKeyboardVisible) ...[
+                              SizedBox(height: spacing.xs),
+                              footer!,
                             ],
                           ],
                         ),
                       ],
+                    ),
                     ),
                   ),
                 ],

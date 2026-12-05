@@ -1,20 +1,21 @@
 import 'package:eggsplore/bar/bottom_nav.dart';
-import 'package:eggsplore/constants/images.dart';
-import 'package:eggsplore/constants/sizes.dart';
 import 'package:eggsplore/constants/text_string.dart';
-import 'package:eggsplore/constants/text_style.dart';
-import 'package:eggsplore/model/like_model.dart';
 import 'package:eggsplore/model/user.dart';
-import 'package:eggsplore/pages/provider/product_provider.dart';
 import 'package:eggsplore/pages/provider/like_provider.dart';
 import 'package:eggsplore/service/user_service.dart';
 import 'package:eggsplore/widget/product.dart';
 import 'package:eggsplore/widget/profile/profile_actions_card.dart';
 import 'package:eggsplore/widget/profile/profile_info_card.dart';
-import 'package:eggsplore/widget/profile/profile_shop_card.dart';
-import 'package:eggsplore/widget/random_product_grid.dart';
+import 'package:eggsplore/app_routes.dart';
+import 'package:eggsplore/pages/eggsplore_pay_page.dart';
+import 'package:eggsplore/pages/modify_profile_info_page.dart';
+import 'package:eggsplore/pages/provider/cart_provider.dart';
+import 'package:eggsplore/widget/eggsplore_pay/Eggsplore_Pay_Card.dart';
+import 'package:eggsplore/pages/provider/order_provider.dart';
+import 'package:eggsplore/widget/recommendation_section.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:eggsplore/constants/colors.dart';
 
 class ProfilePage extends ConsumerStatefulWidget {
   const ProfilePage({super.key});
@@ -30,213 +31,304 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
   void initState() {
     super.initState();
     userFuture = UserService.getCurrentUser();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.read(cartProvider.notifier).loadCart();
+    });
   }
 
-  String _getUsername(User user) => user.name;
+  Future<void> _reload() async {
+    ref.invalidate(orderSummaryProvider);
+    ref.invalidate(likedProductsProvider);
+    final f = UserService.getCurrentUser();
+    setState(() {
+      userFuture = f;
+    });
+    await f;
+  }
 
-  Widget buildSectionTitle(
-    BuildContext context,
-    String title,
-    double fontSize,
-    FontWeight fontWeight,
-  ) {
-    final size = Appsized(context);
-    return Row(
-      children: [
-        Expanded(child: Divider(color: Colors.grey.shade400, thickness: 1)),
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: size.sm),
-          child: Text(
-            title,
-            textAlign: TextAlign.center,
-            style: AppTextStyle.mainTitle2.copyWith(
-              color: Colors.black87,
-              fontSize: fontSize,
-              fontWeight: fontWeight,
+  Future<void> _editProfile(User? user) async {
+    if (user == null) return;
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ModifyProfileInfoPage(currentUser: user),
+      ),
+    );
+    if (!mounted) return;
+    final fresh = UserService.getCurrentUser();
+    setState(() {
+      userFuture = fresh;
+    });
+  }
+
+  Future<void> _topUp() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const EggsplorePayPage()),
+    );
+    if (!mounted) return;
+    final fresh = UserService.getCurrentUser();
+    setState(() {
+      userFuture = fresh;
+    });
+  }
+
+  Widget _sectionTitle(String title, {String? subtitle}) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(2, 0, 2, 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Expanded(
+            child: Text(
+              title,
+              style: const TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w800,
+                color: AppColors.ink,
+              ),
             ),
           ),
-        ),
-        Expanded(child: Divider(color: Colors.grey.shade400, thickness: 1)),
-      ],
+          if (subtitle != null)
+            Text(
+              subtitle,
+              style: const TextStyle(fontSize: 12, color: AppColors.muted),
+            ),
+        ],
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final size = Appsized(context);
-    final randomProductsAsync = ref.watch(randomProductsProvider);
     final likedProductsAsync = ref.watch(likedProductsProvider);
+    final summary = ref.watch(orderSummaryProvider).valueOrNull;
 
     return Scaffold(
-      body: Stack(
-        children: [
-          Container(
-            height: size.height * 0.41,
-            width: double.infinity,
-            child: Image.asset(
-              AppImages.profileHeader,
-              fit: BoxFit.cover,
-              alignment: Alignment.bottomCenter,
-            ),
-          ),
-          SafeArea(
-            child: FutureBuilder<User?>(
-              future: userFuture,
-              builder: (context, userSnapshot) {
-                final user = userSnapshot.data;
-                final username = userSnapshot.hasData && user != null
-                    ? _getUsername(user)
-                    : (userSnapshot.connectionState == ConnectionState.waiting
-                          ? AppStrings.loading
-                          : AppStrings.user);
-
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: EdgeInsets.fromLTRB(
-                        size.hmd,
-                        size.md,
-                        size.hmd,
-                        size.md,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+      backgroundColor: AppColors.canvas,
+      body: RefreshIndicator(
+        color: AppColors.primary,
+        edgeOffset: 80,
+        onRefresh: _reload,
+        child: FutureBuilder<User?>(
+          future: userFuture,
+          builder: (context, snap) {
+            final user = snap.data;
+            return ListView(
+              padding: EdgeInsets.zero,
+              physics: const AlwaysScrollableScrollPhysics(),
+              children: [
+                ProfileHeader(
+                  user: user,
+                  loading: snap.connectionState == ConnectionState.waiting,
+                  cartCount: ref.watch(cartProvider).length,
+                  activeOrders:
+                      (summary?.process ?? 0) + (summary?.sent ?? 0),
+                  onSettings: () => _editProfile(user),
+                  onCart: () => Navigator.pushNamed(context, AppRoutes.cart),
+                  onChat: () => Navigator.pushNamed(context, AppRoutes.chat),
+                  onActiveOrders: () =>
+                      Navigator.pushNamed(context, AppRoutes.onProcess),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(10, 10, 10, 0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const ProfileActionsCard(),
+                      const SizedBox(height: 10),
+                      _ListCard(
                         children: [
-                          Text(
-                            '${AppStrings.greetuser} ${username}',
-                            style: AppTextStyle.mainTitle2.copyWith(
-                              color: Colors.white,
-                              fontSize: Appsized.fontxxl,
+                          _ListRow(
+                            icon: Icons.storefront_outlined,
+                            title: 'Toko Saya',
+                            trailing: 'Kelola produk & pesanan',
+                            onTap: () => Navigator.pushNamed(
+                              context,
+                              AppRoutes.myshop,
                             ),
                           ),
-                          SizedBox(height: size.md),
-                          Row(
-                            children: [
-                              ProfileInfoCard(user: user),
-                              SizedBox(width: size.hsm),
-                              const ProfileShopCard(),
-                            ],
+                          _ListRow(
+                            icon: Icons.receipt_long_outlined,
+                            title: 'Riwayat Transaksi',
+                            trailing: '${summary?.all ?? 0} pesanan',
+                            onTap: () => Navigator.pushNamed(
+                              context,
+                              AppRoutes.transaction,
+                            ),
                           ),
-                          SizedBox(height: size.md),
-                          const ProfileActionsCard(),
-                          SizedBox(height: size.xxxl),
                         ],
                       ),
-                    ),
-
-                    Expanded(
-                      child: SingleChildScrollView(
-                        padding: EdgeInsets.symmetric(horizontal: size.hmd),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            buildSectionTitle(
-                              context,
-                              "$username's Wishlist",
-                              Appsized.fontMd,
-                              FontWeight.bold,
-                            ),
-                            SizedBox(height: size.lg),
-                            likedProductsAsync.when(
-                              data: (likedProducts) {
-                                if (likedProducts.isEmpty) {
-                                  return const Center(
-                                    child: Padding(
-                                      padding: EdgeInsets.symmetric(
-                                        vertical: 5.0,
-                                      ),
-                                      child: Text(
-                                        AppStrings.noproductwishlist,
-                                        style: TextStyle(
-                                          color: Colors.grey,
-                                          fontSize: Appsized.fontSm,
-                                        ),
-                                      ),
-                                    ),
-                                  );
-                                }
-
-                                WidgetsBinding.instance.addPostFrameCallback((
-                                  _,
-                                ) {
-                                  final notifier = ref.read(
-                                    likeStateProvider.notifier,
-                                  );
-                                  for (var product in likedProducts) {
-                                    if (!notifier.state.containsKey(
-                                      product.id,
-                                    )) {
-                                      notifier.state = {
-                                        ...notifier.state,
-                                        product.id: Like(
-                                          productId: product.id,
-                                          totalLikes: 0,
-                                          userLiked: true,
-                                        ),
-                                      };
-                                    }
-                                  }
-                                });
-
-                                return GridView.builder(
-                                  shrinkWrap: true,
-                                  physics: const NeverScrollableScrollPhysics(),
-                                  itemCount: likedProducts.length,
-                                  gridDelegate:
-                                      SliverGridDelegateWithFixedCrossAxisCount(
-                                        crossAxisCount: 2,
-                                        crossAxisSpacing: size.sm,
-                                        mainAxisSpacing: size.sm,
-                                        childAspectRatio: 0.7,
-                                      ),
-                                  itemBuilder: (context, index) {
-                                    final product = likedProducts[index];
-                                    final isLiked =
-                                        ref
-                                            .watch(
-                                              likeStateProvider,
-                                            )[product.id]
-                                            ?.userLiked ??
-                                        false;
-
-                                    return ProductCard(
-                                      productId: product.id,
-                                      name: product.name,
-                                      price: product.price,
-                                      image: product.image,
-                                      isLiked: isLiked,
-                                    );
-                                  },
-                                );
-                              },
-                              loading: () => const Center(
-                                child: CircularProgressIndicator(),
-                              ),
-                              error: (err, stack) =>
-                                  Text('${AppStrings.usererror} $err'),
-                            ),
-                            SizedBox(height: size.xl),
-                            buildSectionTitle(
-                              context,
-                              AppStrings.maybe,
-                              Appsized.fontSm,
-                              FontWeight.normal,
-                            ),
-                            SizedBox(height: size.md),
-                            RandomProductsGrid(),
-                          ],
-                        ),
+                      const SizedBox(height: 10),
+                      EggsplorePayCard(
+                        balance: user?.balance ?? 0,
+                        onTap: _topUp,
+                        margin: EdgeInsets.zero,
                       ),
-                    ),
-                  ],
-                );
-              },
-            ),
-          ),
+                      const SizedBox(height: 18),
+                      _sectionTitle('Wishlist'),
+                      likedProductsAsync.when(
+                        data: (likedProducts) {
+                          if (likedProducts.isEmpty) {
+                            return Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.symmetric(vertical: 22),
+                              decoration: BoxDecoration(
+                                color: AppColors.surface,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(color: AppColors.border),
+                              ),
+                              child: const Column(
+                                children: [
+                                  Icon(
+                                    Icons.favorite_border_rounded,
+                                    color: AppColors.muted,
+                                  ),
+                                  SizedBox(height: 6),
+                                  Text(
+                                    AppStrings.noproductwishlist,
+                                    style: TextStyle(
+                                      color: AppColors.muted,
+                                      fontSize: 12.5,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          }
+
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            final notifier = ref.read(
+                              likeStateProvider.notifier,
+                            );
+                            notifier.seedLiked(likedProducts.map((p) => p.id));
+                          });
+
+                          return GridView.builder(
+                            shrinkWrap: true,
+                            padding: EdgeInsets.zero,
+                            physics: const NeverScrollableScrollPhysics(),
+                            itemCount: likedProducts.length,
+                            gridDelegate:
+                                const SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: 2,
+                                  crossAxisSpacing: 8,
+                                  mainAxisSpacing: 8,
+                                  childAspectRatio: 0.64,
+                                ),
+                            itemBuilder: (context, index) {
+                              final product = likedProducts[index];
+                              final isLiked =
+                                  ref
+                                      .watch(likeStateProvider)[product.id]
+                                      ?.userLiked ??
+                                  false;
+                              return ProductCard(
+                                productId: product.id,
+                                name: product.name,
+                                price: product.price,
+                                image: product.image,
+                                isLiked: isLiked,
+                              );
+                            },
+                          );
+                        },
+                        loading: () => const Padding(
+                          padding: EdgeInsets.all(20),
+                          child: Center(
+                            child: CircularProgressIndicator(
+                              color: AppColors.primary,
+                            ),
+                          ),
+                        ),
+                        error: (err, stack) =>
+                            Text('${AppStrings.usererror} $err'),
+                      ),
+                      const SizedBox(height: 22),
+                      const RecommendationSection(),
+                      const SizedBox(height: 20),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+      bottomNavigationBar: const CustomBottomNavBar(currentIndex: 3),
+    );
+  }
+}
+
+class _ListCard extends StatelessWidget {
+  final List<Widget> children;
+  const _ListCard({required this.children});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Column(
+        children: [
+          for (var i = 0; i < children.length; i++) ...[
+            if (i > 0)
+              const Divider(height: 1, indent: 48, color: AppColors.border),
+            children[i],
+          ],
         ],
       ),
-      bottomNavigationBar: const CustomBottomNavBar(currentIndex: 4),
+    );
+  }
+}
+
+class _ListRow extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String trailing;
+  final VoidCallback onTap;
+
+  const _ListRow({
+    required this.icon,
+    required this.title,
+    required this.trailing,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+        child: Row(
+          children: [
+            Icon(icon, size: 21, color: AppColors.primary),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.ink,
+                ),
+              ),
+            ),
+            Text(
+              trailing,
+              style: const TextStyle(fontSize: 12, color: AppColors.muted),
+            ),
+            const Icon(
+              Icons.chevron_right_rounded,
+              size: 18,
+              color: AppColors.muted,
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

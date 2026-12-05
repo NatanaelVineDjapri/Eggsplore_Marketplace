@@ -1,69 +1,86 @@
-import 'package:flutter/material.dart';
 import 'package:eggsplore/app_routes.dart';
+import 'package:eggsplore/constants/colors.dart';
+import 'package:flutter/material.dart';
 
+/// Tiga jalan pintas pengelolaan toko dengan kotak ikon pastel.
 class ShopActionsCard extends StatelessWidget {
   const ShopActionsCard({super.key});
 
-  Widget _buildAction({
-    required IconData icon,
-    required String label,
-    required VoidCallback onTap,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Column(
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: AppColors.surface,
+      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+      child: Row(
         children: [
-          CircleAvatar(
-            radius: 28,
-            backgroundColor: Colors.grey[300],
-            child: Icon(icon, size: 28, color: Colors.black87),
+          _Action(
+            icon: Icons.receipt_long_outlined,
+            label: 'Pesanan Toko',
+            color: const Color(0xFFFFF1D0),
+            onTap: () => Navigator.pushNamed(context, AppRoutes.shopOrders),
           ),
-          const SizedBox(height: 8),
-          Text(
-            label,
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
+          _Action(
+            icon: Icons.task_alt_rounded,
+            label: 'Pesanan Selesai',
+            color: const Color(0xFFDDF3E4),
+            onTap: () =>
+                Navigator.pushNamed(context, AppRoutes.completedOrders),
+          ),
+          _Action(
+            icon: Icons.add_box_outlined,
+            label: 'Tambah Produk',
+            color: const Color(0xFFE0EBFF),
+            onTap: () => Navigator.pushNamed(context, AppRoutes.addProduct),
           ),
         ],
       ),
     );
   }
+}
+
+class _Action extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color color;
+  final VoidCallback onTap;
+  const _Action({
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
-          _buildAction(
-            icon: Icons.shopping_bag,
-            label: "Shop Orders",
-            onTap: () => Navigator.pushNamed(context, AppRoutes.shopOrders),
-          ),
-          _buildAction(
-            icon: Icons.check_circle,
-            label: "Completed Orders",
-            onTap: () =>
-                Navigator.pushNamed(context, AppRoutes.completedOrders),
-          ),
-          _buildAction(
-            icon: Icons.add,
-            label: "Add Product",
-            onTap: () => Navigator.pushNamed(context, AppRoutes.addProduct),
-          ),
-        ],
+    return Expanded(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Column(
+          children: [
+            Container(
+              width: 50,
+              height: 50,
+              decoration: BoxDecoration(
+                color: color,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Icon(icon, size: 25, color: AppColors.ink),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: AppColors.ink,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

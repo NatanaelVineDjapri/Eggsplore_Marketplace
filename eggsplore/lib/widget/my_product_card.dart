@@ -1,17 +1,18 @@
-// File: widget/my_product_card.dart
-
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:eggsplore/constants/sizes.dart';
+import 'package:eggsplore/constants/colors.dart';
+import 'package:eggsplore/pages/detail_product_page.dart';
 import 'package:eggsplore/pages/provider/product_provider.dart';
 import 'package:eggsplore/service/product_service.dart';
-import 'package:intl/intl.dart';
+import 'package:eggsplore/widget/formatter.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+/// Kartu produk milik penjual: gambar, nama, harga, stok, dan tombol hapus.
 class MyProductCard extends ConsumerWidget {
   final int productId;
   final String name;
   final double price;
   final String? image;
+  final int stock;
 
   const MyProductCard({
     super.key,
@@ -19,149 +20,158 @@ class MyProductCard extends ConsumerWidget {
     required this.name,
     required this.price,
     this.image,
+    this.stock = 0,
   });
+
+  Future<void> _delete(BuildContext context, WidgetRef ref) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Hapus produk?'),
+        content: Text('"$name" akan dihapus dari tokomu.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Batal'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: TextButton.styleFrom(foregroundColor: AppColors.danger),
+            child: const Text('Hapus'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    try {
+      await ProductService.deleteProduct(productId);
+      ref.invalidate(myProductsProvider);
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Produk berhasil dihapus')),
+      );
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text('Gagal menghapus: $e')));
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final sizes = Appsized(context);
-    final formatter = NumberFormat('#,###');
-    final cardWidth = MediaQuery.of(context).size.width * 0.45;
-    final imageUrl = image;
+    final hasImage = image != null && image!.isNotEmpty;
+    final empty = stock <= 0;
 
-    return SizedBox(
-      width: cardWidth,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Card(
-            elevation: 3,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(sizes.md),
+    return GestureDetector(
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => DetailProductPage(productId: productId),
+        ),
+      ),
+      child: Container(
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppColors.border),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Container(
+                    color: AppColors.canvas,
+                    child: hasImage
+                        ? Image.network(
+                            image!,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, _, _) => const Center(
+                              child: Icon(
+                                Icons.broken_image_outlined,
+                                color: AppColors.muted,
+                              ),
+                            ),
+                          )
+                        : const Center(
+                            child: Icon(
+                              Icons.image_outlined,
+                              color: AppColors.muted,
+                            ),
+                          ),
+                  ),
+                  if (empty)
+                    Container(
+                      color: Colors.black.withValues(alpha: 0.45),
+                      alignment: Alignment.center,
+                      child: const Text(
+                        'Stok habis',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
-            clipBehavior: Clip.antiAlias,
-            child: IntrinsicHeight(
+            Padding(
+              padding: const EdgeInsets.fromLTRB(9, 8, 4, 6),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  AspectRatio(
-                    aspectRatio: 1.3,
-                    child: Container(
-                      width: double.infinity,
-                      color: Colors.white,
-                      child: imageUrl != null && imageUrl.isNotEmpty
-                          ? Image.network(
-                              imageUrl,
-                              fit: BoxFit.cover,
-                              width: double.infinity,
-                              errorBuilder: (context, error, stackTrace) =>
-                                  Center(
-                                    child: Icon(
-                                      Icons.broken_image,
-                                      size: Appsized.iconSm,
-                                      color: Colors.grey,
-                                    ),
-                                  ),
-                            )
-                          : Center(
-                              child: Icon(
-                                Icons.image,
-                                size: Appsized.iconLg,
-                                color: Colors.grey,
-                              ),
-                            ),
+                  Text(
+                    name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 12.5, color: AppColors.ink),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    formatRupiah(price),
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.price,
                     ),
                   ),
-                  Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      sizes.md,
-                      sizes.md,
-                      sizes.sm,
-                      sizes.lg,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          name,
-                          style: const TextStyle(
-                            fontSize: Appsized.fontMd,
-                            fontWeight: FontWeight.w600,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        SizedBox(height: sizes.xs),
-                        Text(
-                          "Rp ${formatter.format(price)}",
-                          style: const TextStyle(
-                            fontSize: Appsized.fontMd,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.orange,
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Stok $stock',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            color: empty ? AppColors.danger : AppColors.muted,
+                            fontWeight: empty
+                                ? FontWeight.w700
+                                : FontWeight.w400,
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                      IconButton(
+                        onPressed: () => _delete(context, ref),
+                        visualDensity: VisualDensity.compact,
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(
+                          minWidth: 34,
+                          minHeight: 34,
+                        ),
+                        icon: const Icon(
+                          Icons.delete_outline_rounded,
+                          size: 20,
+                          color: AppColors.danger,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
             ),
-          ),
-          Positioned(
-            right: -5,
-            bottom: 15,
-            child: GestureDetector(
-              onTap: () async {
-                final confirmed = await showDialog<bool>(
-                  context: context,
-                  builder: (context) => AlertDialog(
-                    title: const Text("Hapus Produk"),
-                    content: const Text(
-                      "Apakah Anda yakin ingin menghapus produk ini?",
-                    ),
-                    actions: [
-                      TextButton(
-                        onPressed: () => Navigator.of(context).pop(false),
-                        child: const Text("Batal"),
-                      ),
-                      TextButton(
-                        onPressed: () => Navigator.of(context).pop(true),
-                        child: const Text("Hapus"),
-                      ),
-                    ],
-                  ),
-                );
-
-                if (confirmed == true) {
-                  try {
-                    await ProductService.deleteProduct(productId);
-                    ref.invalidate(myProductsProvider);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Produk berhasil dihapus!')),
-                    );
-                  } catch (e) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Gagal menghapus produk: $e')),
-                    );
-                  }
-                }
-              },
-              child: Container(
-                width: sizes.lg,
-                height: sizes.lg,
-                decoration: const BoxDecoration(
-                  color: Colors.red,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.delete_outline,
-                  color: Colors.white,
-                  size: Appsized.iconMd,
-                ),
-              ),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

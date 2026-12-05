@@ -1,8 +1,11 @@
-import 'package:flutter/material.dart';
-import 'package:eggsplore/bar/backBar.dart';
+import 'package:eggsplore/constants/colors.dart';
 import 'package:eggsplore/constants/images.dart';
 import 'package:eggsplore/pages/myShop/order_storage.dart';
+import 'package:eggsplore/widget/orders/order_widgets.dart';
+import 'package:eggsplore/widget/shop_order_card.dart';
+import 'package:flutter/material.dart';
 
+/// Pesanan masuk untuk penjual. Data contoh (belum ada endpoint pesanan toko).
 class ShopOrdersPage extends StatefulWidget {
   const ShopOrdersPage({super.key});
 
@@ -11,44 +14,41 @@ class ShopOrdersPage extends StatefulWidget {
 }
 
 class _ShopOrdersPageState extends State<ShopOrdersPage> {
-  List<Map<String, dynamic>> orders = [
+  final List<Map<String, dynamic>> orders = [
     {
-      "username": "johndoe_12",
-      "productName": "Smile T-Shirt XL",
-      "quantity": 1,
-      "price": 79000,
-      "image": AppImages.smile,
+      'username': 'johndoe_12',
+      'productName': 'Smile T-Shirt XL',
+      'quantity': 1,
+      'price': 79000,
+      'image': AppImages.smile,
     },
     {
-      "username": "sarah_lee",
-      "productName": "Classic Shirt",
-      "quantity": 1,
-      "price": 99000,
-      "image": AppImages.baju,
+      'username': 'sarah_lee',
+      'productName': 'Classic Shirt',
+      'quantity': 1,
+      'price': 99000,
+      'image': AppImages.baju,
     },
     {
-      "username": "yuna88",
-      "productName": "Casual Brown Shirt",
-      "quantity": 1,
-      "price": 89000,
-      "image": AppImages.marco,
+      'username': 'yuna88',
+      'productName': 'Casual Brown Shirt',
+      'quantity': 1,
+      'price': 89000,
+      'image': AppImages.marco,
     },
   ];
 
-  void sendOrder(int index) {
-    final sentOrder = orders[index];
+  void _send(int index) {
+    final sent = orders[index];
     setState(() {
-      OrderStorage.completedOrders.add(sentOrder);
+      OrderStorage.completedOrders.add(sent);
       orders.removeAt(index);
     });
-
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(
-          "${sentOrder['username']}'s order is completed!",
-        ),
+        content: Text('Pesanan ${sent['username']} ditandai selesai'),
         behavior: SnackBarBehavior.floating,
-        backgroundColor: Colors.green.shade600,
+        backgroundColor: AppColors.success,
       ),
     );
   }
@@ -56,91 +56,76 @@ class _ShopOrdersPageState extends State<ShopOrdersPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFFAE11),
-      appBar: backBar(title: "Shop Orders"),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: orders.isEmpty
-            ? const Center(
-                child: Text(
-                  "No pending orders!",
-                  style: TextStyle(color: Colors.white, fontSize: 18),
-                ),
-              )
-            : ListView.builder(
-                itemCount: orders.length,
-                itemBuilder: (context, index) {
-                  final order = orders[index];
-                  return Card(
-                    color: Colors.white,
-                    margin: const EdgeInsets.only(bottom: 12),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(12),
-                            child: Image.asset(
-                              order["image"],
-                              width: 80,
-                              height: 80,
-                              fit: BoxFit.cover,
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  order["username"],
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 16,
-                                  ),
-                                ),
-                                Text(
-                                  "${order["productName"]} x ${order["quantity"]}",
-                                  style: const TextStyle(fontSize: 14),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  "Total: Rp ${order["price"]}",
-                                  style: const TextStyle(
-                                    color: Colors.green,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          ElevatedButton(
-                            onPressed: () => sendOrder(index),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.orange,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                            ),
-                            child: const Text(
-                              "Send",
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                },
+      backgroundColor: AppColors.canvas,
+      appBar: orderAppBar(context, 'Pesanan Toko'),
+      body: orders.isEmpty
+          ? const Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.inbox_outlined,
+                    size: 52,
+                    color: AppColors.muted,
+                  ),
+                  SizedBox(height: 8),
+                  Text(
+                    'Belum ada pesanan masuk',
+                    style: TextStyle(color: AppColors.muted),
+                  ),
+                ],
               ),
-      ),
+            )
+          : ListView(
+              padding: const EdgeInsets.only(top: 8, bottom: 24),
+              children: [
+                Container(
+                  color: AppColors.surface,
+                  margin: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.all(12),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.local_shipping_outlined,
+                        size: 18,
+                        color: AppColors.ink,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        '${orders.length} pesanan perlu dikirim',
+                        style: const TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                for (var i = 0; i < orders.length; i++)
+                  ShopOrderCard(
+                    order: orders[i],
+                    statusLabel: 'Perlu dikirim',
+                    statusColor: AppColors.price,
+                    action: FilledButton(
+                      onPressed: () => _send(i),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: AppColors.ink,
+                        minimumSize: const Size(0, 36),
+                        padding: const EdgeInsets.symmetric(horizontal: 18),
+                        textStyle: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      child: const Text('Kirim'),
+                    ),
+                  ),
+              ],
+            ),
     );
   }
 }

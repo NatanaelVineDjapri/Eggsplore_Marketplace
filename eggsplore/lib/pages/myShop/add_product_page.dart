@@ -1,8 +1,9 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:eggsplore/bar/backBar.dart';
-import 'package:eggsplore/constants/text_style.dart';
+import 'package:eggsplore/constants/colors.dart';
+import 'package:eggsplore/widget/orders/order_widgets.dart';
+import 'package:eggsplore/widget/shop_form_widgets.dart';
 import 'package:eggsplore/service/product_service.dart';
 
 class AddProductPage extends StatefulWidget {
@@ -81,113 +82,117 @@ class _AddProductPageState extends State<AddProductPage> {
     }
   }
 
-  InputDecoration _inputDecoration(String label, {String? prefix}) {
-    return InputDecoration(
-      label: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(6),
-        ),
-        child: Text(
-          label,
-          style: const TextStyle(
-            color: Colors.black87,
-            fontSize: 14,
+  Widget _section(String title, List<Widget> children) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 8),
+      color: AppColors.surface,
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800),
           ),
-        ),
+          const SizedBox(height: 12),
+          ...children,
+        ],
       ),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-      ),
-      filled: true,
-      fillColor: Colors.white,
-      prefixText: prefix,
-      prefixStyle: const TextStyle(color: Colors.black54),
-      hintStyle: const TextStyle(color: Colors.black54),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFffae11),
-      appBar: const backBar(title: "Add Product"),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: GestureDetector(
-                  onTap: _pickImage,
-                  child: CircleAvatar(
-                    radius: 50,
-                    backgroundColor: Colors.grey[300],
-                    backgroundImage: _selectedImage != null
-                        ? FileImage(_selectedImage!) as ImageProvider
-                        : null,
-                    child: _selectedImage == null
-                        ? const Icon(Icons.camera_alt,
-                            size: 40, color: Colors.black54)
+      backgroundColor: AppColors.canvas,
+      appBar: orderAppBar(context, 'Tambah Produk'),
+      bottomNavigationBar: StickySaveBar(
+        label: 'Jual Produk',
+        onPressed: _submitForm,
+      ),
+      body: Form(
+        key: _formKey,
+        child: ListView(
+          padding: const EdgeInsets.only(top: 8, bottom: 16),
+          children: [
+            _section('Foto Produk', [
+              GestureDetector(
+                onTap: _pickImage,
+                child: Container(
+                  height: 190,
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: AppColors.canvas,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: _selectedImage == null
+                          ? AppColors.primary
+                          : AppColors.border,
+                      width: 1.6,
+                    ),
+                    image: _selectedImage != null
+                        ? DecorationImage(
+                            image: FileImage(_selectedImage!),
+                            fit: BoxFit.cover,
+                          )
                         : null,
                   ),
+                  child: _selectedImage == null
+                      ? const Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.add_photo_alternate_outlined,
+                              size: 40,
+                              color: AppColors.ink,
+                            ),
+                            SizedBox(height: 6),
+                            Text(
+                              'Ketuk untuk memilih foto',
+                              style: TextStyle(
+                                color: AppColors.muted,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ],
+                        )
+                      : null,
                 ),
               ),
-              const SizedBox(height: 20),
+            ]),
+            _section('Informasi Produk', [
               TextFormField(
                 controller: _nameController,
-                style: const TextStyle(color: Colors.black54),
-                decoration: _inputDecoration("Product Name"),
-                validator: (value) =>
-                    value == null || value.isEmpty ? "Enter product name" : null,
+                decoration: shopFieldDecoration('Nama produk'),
+                validator: (v) =>
+                    v == null || v.isEmpty ? 'Isi nama produk' : null,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
               TextFormField(
                 controller: _descriptionController,
-                style: const TextStyle(color: Colors.black54),
-                decoration: _inputDecoration("Product Description"),
-                maxLines: 3,
-                validator: (value) => value == null || value.isEmpty
-                    ? "Enter product description"
-                    : null,
+                maxLines: 4,
+                decoration: shopFieldDecoration('Deskripsi produk'),
+                validator: (v) =>
+                    v == null || v.isEmpty ? 'Isi deskripsi produk' : null,
               ),
-              const SizedBox(height: 16),
+            ]),
+            _section('Harga & Stok', [
               TextFormField(
                 controller: _priceController,
                 keyboardType: TextInputType.number,
-                style: const TextStyle(color: Colors.black54),
-                decoration: _inputDecoration("Price", prefix: "Rp "),
-                validator: (value) =>
-                    value == null || value.isEmpty ? "Enter price" : null,
+                decoration: shopFieldDecoration('Harga', prefix: 'Rp '),
+                validator: (v) => v == null || v.isEmpty ? 'Isi harga' : null,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
               TextFormField(
                 controller: _stockController,
                 keyboardType: TextInputType.number,
-                style: const TextStyle(color: Colors.black54),
-                decoration: _inputDecoration("Stock"),
-                validator: (value) =>
-                    value == null || value.isEmpty ? "Enter stock" : null,
+                decoration: shopFieldDecoration('Stok'),
+                validator: (v) => v == null || v.isEmpty ? 'Isi stok' : null,
               ),
-              const SizedBox(height: 24),
-              Center(
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.grey[800],
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 40, vertical: 14),
-                    textStyle: AppTextStyle.mainTitle2,
-                  ),
-                  onPressed: _submitForm,
-                  child: const Text("SELL"),
-                ),
-              ),
-            ],
-          ),
+            ]),
+          ],
         ),
       ),
     );

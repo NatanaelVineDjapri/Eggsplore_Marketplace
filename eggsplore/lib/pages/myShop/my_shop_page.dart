@@ -1,18 +1,17 @@
+import 'package:eggsplore/app_routes.dart';
+import 'package:eggsplore/constants/colors.dart';
+import 'package:eggsplore/model/shop.dart';
+import 'package:eggsplore/pages/myShop/modify_shop_info.dart';
+import 'package:eggsplore/pages/provider/product_provider.dart';
+import 'package:eggsplore/service/shop_service.dart';
+import 'package:eggsplore/widget/my_product_card.dart';
+import 'package:eggsplore/widget/shop_actions_card.dart';
+import 'package:eggsplore/widget/shop_info_card.dart';
+import 'package:eggsplore/widget/shop_stats_strip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:eggsplore/bar/backBar.dart';
-import 'package:eggsplore/model/shop.dart';
-import 'package:eggsplore/service/shop_service.dart';
-import 'package:eggsplore/pages/myShop/modify_shop_info.dart';
-import 'package:eggsplore/widget/shop_actions_card.dart';
-import 'package:eggsplore/constants/text_style.dart';
-import 'package:eggsplore/constants/text_string.dart';
-import 'package:eggsplore/constants/images.dart';
-import 'package:eggsplore/widget/shop_info_card.dart';
-import 'package:eggsplore/constants/sizes.dart';
-import 'package:eggsplore/pages/provider/product_provider.dart';
-import 'package:eggsplore/widget/my_product_card.dart';
 
+/// Toko Saya: header, statistik asli dari backend, jalan pintas, dan produk.
 class MyShopPage extends ConsumerStatefulWidget {
   const MyShopPage({super.key});
 
@@ -31,7 +30,8 @@ class _MyShopPageState extends ConsumerState<MyShopPage> {
   }
 
   Future<void> _fetchMyShopData() async {
-    Shop? shop = await ShopService.getMyShop();
+    final shop = await ShopService.getMyShop();
+    ref.invalidate(myProductsProvider);
     if (mounted) {
       setState(() {
         _myShop = shop;
@@ -42,144 +42,188 @@ class _MyShopPageState extends ConsumerState<MyShopPage> {
 
   @override
   Widget build(BuildContext context) {
-    final size = Appsized(context);
-    final myProductsAsync = ref.watch(myProductsProvider);
-
-    return Scaffold(
-      appBar: const backBar(title: "My Shop"),
-      body: Container(
-        decoration: BoxDecoration(
-          color: const Color(0xFFFFAE11),
-          image: DecorationImage(
-            image: AssetImage(AppImages.shopPattern),
-            fit: BoxFit.cover,
-            repeat: ImageRepeat.repeatY,
-            alignment: Alignment.topCenter,
-          ),
-        ),
-        child: _buildShopContent(myProductsAsync, size),
-      ),
-    );
+    return Scaffold(backgroundColor: AppColors.canvas, body: _body());
   }
 
-  Widget _buildShopContent(AsyncValue myProductsAsync, Appsized size) {
+  Widget _body() {
     if (_isLoading) {
-      return const Center(child: CircularProgressIndicator(color: Colors.white));
-    }
-
-    if (_myShop == null) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text("Anda belum memiliki toko.", style: AppTextStyle.mainTitle2),
-            const SizedBox(height: 10),
-            ElevatedButton(
-              onPressed: () {
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.white,
-                foregroundColor: Colors.orange,
-              ),
-              child: const Text("Buat Toko Sekarang"),
-            ),
-          ],
-        ),
+      return const Center(
+        child: CircularProgressIndicator(color: AppColors.primary),
       );
     }
 
-    return RefreshIndicator(
-      onRefresh: _fetchMyShopData,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          return SingleChildScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(16),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minHeight: constraints.maxHeight,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  ShopInfoCard(
-                    shopName: _myShop!.name,
-                    description: _myShop!.description,
-                    imagePath: _myShop!.image,
-                    followers: "120",
-                    buyers: "85",
-                    rating: "4.8",
-                    onModify: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const ModifyShopInfoPage(),
-                        ),
-                      ).then((_) => _fetchMyShopData());
-                    },
-                  ),
-                  const SizedBox(height: 20),
-                  const ShopActionsCard(),
-                  const SizedBox(height: 20),
-                  Center(
-                    child: Text(
-                      AppStrings.myProducts,
-                      style: AppTextStyle.mainTitle2,
+    final shop = _myShop;
+    if (shop == null) {
+      return Column(
+        children: [
+          Container(
+            color: AppColors.primary,
+            padding: EdgeInsets.fromLTRB(
+              4,
+              MediaQuery.of(context).padding.top + 4,
+              8,
+              8,
+            ),
+            child: Row(
+              children: [
+                IconButton(
+                  onPressed: () => Navigator.maybePop(context),
+                  icon: const Icon(Icons.arrow_back_rounded),
+                  color: AppColors.ink,
+                ),
+                const Text(
+                  'Toko Saya',
+                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+                ),
+              ],
+            ),
+          ),
+          const Expanded(
+            child: Center(
+              child: Padding(
+                padding: EdgeInsets.all(28),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.storefront_outlined,
+                      size: 54,
+                      color: AppColors.muted,
+                    ),
+                    SizedBox(height: 10),
+                    Text(
+                      'Kamu belum punya toko',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    SizedBox(height: 4),
+                    Text(
+                      'Fitur pembuatan toko belum tersedia di aplikasi.',
                       textAlign: TextAlign.center,
+                      style: TextStyle(color: AppColors.muted),
                     ),
-                  ),
-                  const SizedBox(height: 20),
-
-                  myProductsAsync.when(
-                    data: (products) {
-                      if (products.isEmpty) {
-                        return SizedBox(
-                          height: constraints.maxHeight * 0.4,
-                          child: const Center(
-                            child: Text(
-                              "Belum ada produk.",
-                              style: TextStyle(
-                                fontSize: 16,
-                                color: Colors.black54,
-                              ),
-                            ),
-                          ),
-                        );
-                      }
-
-                      return GridView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: products.length,
-                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          crossAxisSpacing: 10,
-                          mainAxisSpacing: 10,
-                          childAspectRatio: 0.7,
-                        ),
-                        itemBuilder: (context, index) {
-                          final product = products[index];
-                          return MyProductCard(
-                            productId: product.id,
-                            name: product.name,
-                            price: product.price,
-                            image: product.image,
-                          );
-                        },
-                      );
-                    },
-                    loading: () => const Center(
-                      child: CircularProgressIndicator(),
-                    ),
-                    error: (err, stack) => Center(
-                      child: Text("Error: $err"),
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          );
-        },
+          ),
+        ],
+      );
+    }
+
+    final productsAsync = ref.watch(myProductsProvider);
+
+    return RefreshIndicator(
+      color: AppColors.primary,
+      onRefresh: _fetchMyShopData,
+      child: ListView(
+        padding: EdgeInsets.zero,
+        children: [
+          ShopInfoCard(
+            shop: shop,
+            onModify: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const ModifyShopInfoPage()),
+            ).then((_) => _fetchMyShopData()),
+          ),
+          ShopStatsStrip(shop: shop, productCount: shop.productsCount),
+          const SizedBox(height: 8),
+          const ShopActionsCard(),
+          const SizedBox(height: 8),
+          Container(
+            color: AppColors.surface,
+            padding: const EdgeInsets.fromLTRB(14, 12, 6, 6),
+            child: Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'Produk Saya',
+                    style: TextStyle(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                TextButton.icon(
+                  onPressed: () =>
+                      Navigator.pushNamed(context, AppRoutes.addProduct)
+                          .then((_) => ref.invalidate(myProductsProvider)),
+                  icon: const Icon(Icons.add_rounded, size: 18),
+                  label: const Text('Tambah'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.ink,
+                    textStyle: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          productsAsync.when(
+            data: (products) {
+              if (products.isEmpty) {
+                return Container(
+                  color: AppColors.surface,
+                  padding: const EdgeInsets.symmetric(vertical: 36),
+                  child: const Column(
+                    children: [
+                      Icon(
+                        Icons.inventory_2_outlined,
+                        size: 42,
+                        color: AppColors.muted,
+                      ),
+                      SizedBox(height: 8),
+                      Text(
+                        'Belum ada produk',
+                        style: TextStyle(color: AppColors.muted),
+                      ),
+                    ],
+                  ),
+                );
+              }
+              return Padding(
+                padding: const EdgeInsets.fromLTRB(8, 8, 8, 24),
+                child: GridView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  padding: EdgeInsets.zero,
+                  itemCount: products.length,
+                  gridDelegate:
+                      const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 2,
+                        crossAxisSpacing: 8,
+                        mainAxisSpacing: 8,
+                        childAspectRatio: 0.78,
+                      ),
+                  itemBuilder: (context, i) {
+                    final p = products[i];
+                    return MyProductCard(
+                      productId: p.id,
+                      name: p.name,
+                      price: p.price,
+                      image: p.image,
+                      stock: p.stock,
+                    );
+                  },
+                ),
+              );
+            },
+            loading: () => const Padding(
+              padding: EdgeInsets.all(32),
+              child: Center(
+                child: CircularProgressIndicator(color: AppColors.primary),
+              ),
+            ),
+            error: (err, _) => Padding(
+              padding: const EdgeInsets.all(24),
+              child: Center(child: Text('Gagal memuat produk: $err')),
+            ),
+          ),
+        ],
       ),
     );
   }

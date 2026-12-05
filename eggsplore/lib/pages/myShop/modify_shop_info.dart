@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:eggsplore/bar/backBar.dart'; // Pastikan path import ini benar
-import 'package:eggsplore/constants/text_style.dart'; // Pastikan path import ini benar
+import 'package:eggsplore/constants/colors.dart';
+import 'package:eggsplore/widget/orders/order_widgets.dart';
+import 'package:eggsplore/widget/shop_form_widgets.dart';
 import 'package:eggsplore/model/shop.dart'; // Pastikan path import ini benar
 import 'package:eggsplore/service/shop_service.dart';// Pastikan path ini benar (services vs service)
 import 'package:intl/intl.dart';
@@ -18,6 +19,7 @@ class _ModifyShopInfoPageState extends State<ModifyShopInfoPage> {
 
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _descriptionController = TextEditingController();
+  final TextEditingController _addressController = TextEditingController();
   final TextEditingController _dateController = TextEditingController();
 
   bool _isLoading = true;
@@ -39,6 +41,7 @@ class _ModifyShopInfoPageState extends State<ModifyShopInfoPage> {
         _currentShop = shop; 
         _nameController.text = shop.name;
         _descriptionController.text = shop.description;
+        _addressController.text = shop.address;
         _dateController.text = DateFormat('d MMMM yyyy').format(shop.createdAt);
         _isLoading = false;
       });
@@ -59,6 +62,7 @@ class _ModifyShopInfoPageState extends State<ModifyShopInfoPage> {
   void dispose() {
     _nameController.dispose();
     _descriptionController.dispose();
+    _addressController.dispose();
     _dateController.dispose();
     super.dispose();
   }
@@ -72,6 +76,7 @@ class _ModifyShopInfoPageState extends State<ModifyShopInfoPage> {
       final Map<String, dynamic> shopData = {
         "name": _nameController.text.trim(),
         "description": _descriptionController.text.trim(),
+        "address": _addressController.text.trim(),
       };
 
       bool success = await ShopService.updateShop(_currentShop!.id, shopData);
@@ -95,94 +100,73 @@ class _ModifyShopInfoPageState extends State<ModifyShopInfoPage> {
     }
   }
 
-  InputDecoration _inputDecoration(String label, {String? prefix}) {
-    return InputDecoration(
-      label: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(6),
-        ),
-        child: Text(
-          label,
-          style: const TextStyle(
-            color: Colors.black87,
-            fontSize: 14,
-          ),
-        ),
-      ),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-      ),
-      filled: true,
-      fillColor: Colors.white,
-      prefixText: prefix,
-      prefixStyle: const TextStyle(color: Colors.black54),
-      hintStyle: const TextStyle(color: Colors.black54),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFffae11),
-      appBar: const backBar(title: "Modify Shop Info"),
+      backgroundColor: AppColors.canvas,
+      appBar: orderAppBar(context, 'Edit Info Toko'),
+      bottomNavigationBar: _isLoading
+          ? null
+          : StickySaveBar(
+              label: 'Simpan Perubahan',
+              loading: _isSaving,
+              onPressed: _submitForm,
+            ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: Colors.white))
-          : SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    TextFormField(
-                      controller: _nameController,
-                      style: const TextStyle(color: Colors.black87),
-                      decoration: _inputDecoration("Shop Name"),
-                      validator: (value) =>
-                          value == null || value.isEmpty ? "Enter shop name" : null,
-                    ),
-                    const SizedBox(height: 16),
-                    TextFormField(
-                      controller: _descriptionController,
-                      style: const TextStyle(color: Colors.black87),
-                      decoration: _inputDecoration("Description"),
-                      maxLines: 3,
-                      validator: (value) =>
-                          value == null || value.isEmpty ? "Enter description" : null,
-                    ),
-                    const SizedBox(height: 16),
-                    TextFormField(
-                      controller: _dateController,
-                      style: const TextStyle(color: Colors.black54),
-                      decoration: _inputDecoration("Created Date"),
-                      readOnly: true,
-                    ),
-                    const SizedBox(height: 24),
-                    Center(
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.grey[800],
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 14),
-                          textStyle: AppTextStyle.mainTitle2,
+          ? const Center(
+              child: CircularProgressIndicator(color: AppColors.primary),
+            )
+          : Form(
+              key: _formKey,
+              child: ListView(
+                padding: const EdgeInsets.only(top: 8, bottom: 16),
+                children: [
+                  Container(
+                    color: AppColors.surface,
+                    padding: const EdgeInsets.fromLTRB(14, 12, 14, 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Informasi Toko',
+                          style: TextStyle(
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
-                        onPressed: _isSaving ? null : _submitForm,
-                        child: _isSaving
-                            ? const SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                  color: Colors.white,
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : const Text("SAVE"),
-                      ),
+                        const SizedBox(height: 12),
+                        TextFormField(
+                          controller: _nameController,
+                          decoration: shopFieldDecoration('Nama toko'),
+                          validator: (v) =>
+                              v == null || v.isEmpty ? 'Isi nama toko' : null,
+                        ),
+                        const SizedBox(height: 14),
+                        TextFormField(
+                          controller: _descriptionController,
+                          maxLines: 4,
+                          decoration: shopFieldDecoration('Deskripsi toko'),
+                          validator: (v) => v == null || v.isEmpty
+                              ? 'Isi deskripsi toko'
+                              : null,
+                        ),
+                        const SizedBox(height: 14),
+                        TextFormField(
+                          controller: _addressController,
+                          maxLines: 2,
+                          decoration: shopFieldDecoration('Alamat toko'),
+                        ),
+                        const SizedBox(height: 14),
+                        TextFormField(
+                          controller: _dateController,
+                          readOnly: true,
+                          style: const TextStyle(color: AppColors.muted),
+                          decoration: shopFieldDecoration('Tanggal dibuat'),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
     );

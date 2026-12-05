@@ -1,80 +1,43 @@
+import 'package:eggsplore/constants/colors.dart';
+import 'package:eggsplore/model/order.dart';
+import 'package:eggsplore/pages/provider/order_provider.dart';
+import 'package:eggsplore/widget/orders/order_actions.dart';
+import 'package:eggsplore/widget/orders/order_widgets.dart';
 import 'package:flutter/material.dart';
-import 'package:eggsplore/bar/backBar.dart';
-import 'package:eggsplore/constants/images.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class SentPage extends StatelessWidget {
+/// Pesanan yang sedang dalam perjalanan / sudah tiba.
+class SentPage extends ConsumerWidget {
   const SentPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final order = {
-      "username": "BekasiFarmHouse",
-      "productName": "Kuda Poni",
-      "quantity": 1,
-      "price": 19400000,
-      "image": AppImages.poni,
-    };
+  Widget build(BuildContext context, WidgetRef ref) {
+    final orders = ref.watch(ordersProvider('sent'));
+    final actions = OrderActions(context, ref);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFFAE11),
-      appBar: backBar(title: "Sent"),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Card(
-              color: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: InkWell(
-                onTap: () => Navigator.pushNamed(context, '/delivery-tracking'),
-                borderRadius: BorderRadius.circular(16),
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Row(
-                    children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(12),
-                        child: Image.asset(
-                          order["image"] as String,
-                          width: 80,
-                          height: 80,
-                          fit: BoxFit.cover,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              order["username"] as String,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 16,
-                              ),
-                            ),
-                            Text(
-                              "${order["productName"]} x ${order["quantity"]}",
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              "Total: Rp ${order["price"]}",
-                              style: const TextStyle(
-                                color: Colors.green,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+      backgroundColor: AppColors.canvas,
+      appBar: orderAppBar(context, 'Sedang Dikirim'),
+      body: AsyncOrderList<Order>(
+        value: orders,
+        onRefresh: () async => ref.refresh(ordersProvider('sent').future),
+        summaryText: (n) => '$n pesanan dalam perjalanan',
+        summaryIcon: Icons.local_shipping_outlined,
+        emptyIcon: Icons.local_shipping_outlined,
+        emptyTitle: 'Belum ada pesanan dikirim',
+        emptySubtitle: 'Pesanan yang sedang dalam perjalanan tampil di sini.',
+        itemBuilder: (o) => OrderCard(
+          order: o,
+          onTap: () => actions.openDetail(o),
+          actions: [
+            OrderActionButton(
+              label: 'Lacak',
+              onTap: () => actions.openTracking(o),
+            ),
+            OrderActionButton(
+              label: 'Pesanan Diterima',
+              primary: true,
+              onTap: () => actions.confirmReceived(o),
             ),
           ],
         ),

@@ -1,65 +1,59 @@
 import 'package:flutter/material.dart';
-import '../constants/sizes.dart';
 import '../constants/colors.dart';
 import 'formatter.dart';
 
+/// Chip nominal top up. Dipilih dulu, baru dikonfirmasi lewat tombol bawah.
 class TopUpItem extends StatelessWidget {
   final double amount;
+  final bool selected;
   final ValueChanged<double> onTap;
-  final String imagePath;
 
   const TopUpItem({
     super.key,
     required this.amount,
     required this.onTap,
-    this.imagePath = 'assets/images/money.png',
+    this.selected = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final cardWidth = screenWidth * 0.38;
-
     return GestureDetector(
       onTap: () => onTap(amount),
-      child: Container(
-        width: cardWidth,
-        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        curve: Curves.easeOut,
         decoration: BoxDecoration(
-          color: AppColors.primary,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.08),
-              offset: const Offset(0, 4),
-              blurRadius: 8,
-            ),
-          ],
+          color: selected
+              ? AppColors.primary.withValues(alpha: 0.14)
+              : AppColors.surface,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: selected ? AppColors.primary : AppColors.border,
+            width: selected ? 1.6 : 1,
+          ),
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.center,
+        child: Stack(
           children: [
-            Container(
-              width: cardWidth * 0.5,
-              height: cardWidth * 0.5,
-              decoration: const BoxDecoration(
-                color: AppColors.iconBg,
-                shape: BoxShape.circle,
+            Center(
+              child: Text(
+                formatRupiah(amount),
+                style: TextStyle(
+                  color: AppColors.ink,
+                  fontSize: 15,
+                  fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                ),
               ),
-              padding: const EdgeInsets.all(12),
-              child: Image.asset(imagePath, fit: BoxFit.contain),
             ),
-            const SizedBox(height: 8),
-            Text(
-              formatRupiah(amount),
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: Appsized.fontSm,
-                fontWeight: FontWeight.bold,
+            if (selected)
+              const Positioned(
+                top: 6,
+                right: 6,
+                child: Icon(
+                  Icons.check_circle_rounded,
+                  size: 16,
+                  color: AppColors.primary,
+                ),
               ),
-              textAlign: TextAlign.center,
-            ),
           ],
         ),
       ),

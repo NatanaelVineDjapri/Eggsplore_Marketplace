@@ -5,7 +5,8 @@ import '../pages/provider/product_provider.dart';
 import '../pages/provider/like_provider.dart';
 
 class RandomProductsGrid extends ConsumerWidget {
-  const RandomProductsGrid({super.key});
+  final bool showTitle;
+  const RandomProductsGrid({super.key, this.showTitle = true});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -14,11 +15,13 @@ class RandomProductsGrid extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          "Produk Lainnya Untukmu",
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 16),
+        if (showTitle) ...[
+          const Text(
+            "Produk Lainnya Untukmu",
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 16),
+        ],
 
         randomProductsAsync.when(
           data: (products) {
@@ -32,13 +35,14 @@ class RandomProductsGrid extends ConsumerWidget {
             }
             return GridView.builder(
               shrinkWrap: true,
+              padding: EdgeInsets.zero,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: products.length,
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
-                crossAxisSpacing: 16.0,
-                mainAxisSpacing: 16.0,
-                childAspectRatio: 0.7,
+                crossAxisSpacing: 8.0,
+                mainAxisSpacing: 8.0,
+                childAspectRatio: 0.64,
               ),
               itemBuilder: (context, index) {
                 final product = products[index];

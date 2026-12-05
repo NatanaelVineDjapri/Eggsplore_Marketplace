@@ -1,63 +1,107 @@
+import 'package:eggsplore/constants/colors.dart';
+import 'package:eggsplore/model/shop.dart';
+import 'package:eggsplore/pages/shop_profile_page.dart';
 import 'package:flutter/material.dart';
 
+/// Baris hasil pencarian toko: avatar, nama, alamat, deskripsi singkat.
 class ShopCard extends StatelessWidget {
-  final String name;
-  final String location;
+  final Shop shop;
 
-  const ShopCard({super.key, required this.name, required this.location});
+  const ShopCard({super.key, required this.shop});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
+    final hasImage = shop.image.isNotEmpty;
+    return InkWell(
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => ShopProfilePage(shopId: shop.id)),
       ),
-      child: Row(
-        children: [
-          const CircleAvatar(
-            radius: 24,
-            backgroundColor: Colors.red, // nanti bisa ganti pakai gambar
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  name,
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                  maxLines: 1, // 🔹 Batasi 1 baris
-                  overflow: TextOverflow.ellipsis, // 🔹 Tambah titik "..."
-                ),
-                Text(
-                  location,
-                  maxLines: 1, // 🔹 Batasi 1 baris
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
+      child: Container(
+        color: AppColors.surface,
+        padding: const EdgeInsets.all(14),
+        child: Row(
+          children: [
+            ClipOval(
+              child: Container(
+                width: 52,
+                height: 52,
+                color: AppColors.primary.withValues(alpha: 0.2),
+                child: hasImage
+                    ? Image.network(
+                        shop.image,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) => const _Fallback(),
+                      )
+                    : const _Fallback(),
+              ),
             ),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              border: Border.all(color: Colors.black),
-              borderRadius: BorderRadius.circular(20),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    shop.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.ink,
+                    ),
+                  ),
+                  if (shop.address.isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.location_on_outlined,
+                          size: 14,
+                          color: AppColors.muted,
+                        ),
+                        const SizedBox(width: 2),
+                        Expanded(
+                          child: Text(
+                            shop.address,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 12.5,
+                              color: AppColors.muted,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                  if (shop.description.trim().isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      shop.description,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        height: 1.3,
+                        color: AppColors.ink,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
             ),
-            child: const Text("explore shop"),
-          ),
-        ],
+            const Icon(Icons.chevron_right_rounded, color: AppColors.muted),
+          ],
+        ),
       ),
     );
   }
+}
+
+class _Fallback extends StatelessWidget {
+  const _Fallback();
+  @override
+  Widget build(BuildContext context) =>
+      const Icon(Icons.storefront_rounded, color: AppColors.ink);
 }

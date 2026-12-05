@@ -75,7 +75,7 @@ class _BannerSliderState extends State<BannerSlider> {
             child: Container(
               margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(14),
                 image: DecorationImage(
                   image: AssetImage(widget.images[index]),
                   fit: BoxFit.cover,
@@ -83,8 +83,8 @@ class _BannerSliderState extends State<BannerSlider> {
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withOpacity(0.2),
-                    blurRadius: 8,
-                    offset: const Offset(0, 4),
+                    blurRadius: 12,
+                    offset: const Offset(0, 5),
                   ),
                 ],
               ),

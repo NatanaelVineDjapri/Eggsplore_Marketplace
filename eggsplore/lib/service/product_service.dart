@@ -1,3 +1,4 @@
+import 'package:eggsplore/constants/api_config.dart';
 import 'dart:convert';
 import 'dart:io'; // Diperlukan untuk error jaringan
 import 'package:flutter/foundation.dart';
@@ -6,9 +7,24 @@ import 'package:eggsplore/model/product.dart';
 import 'package:eggsplore/model/review.dart';
 import 'package:eggsplore/service/user_service.dart';
 
+/// Satu halaman hasil dari `GET /products?page=...`.
+class ProductPage {
+  final List<Product> products;
+  final int currentPage;
+  final int lastPage;
+
+  const ProductPage({
+    required this.products,
+    required this.currentPage,
+    required this.lastPage,
+  });
+
+  bool get hasMore => currentPage < lastPage;
+}
+
 class ProductService {
   // Gunakan satu variabel baseUrl yang konsisten dan bersifat private
-  static const String _baseUrl = "http://10.0.2.2:8000/api";
+  static const String _baseUrl = ApiConfig.baseUrl;
 
   // -- FUNGSI-FUNGSI UTAMA PENGAMBILAN PRODUK --
 
@@ -45,6 +61,52 @@ class ProductService {
     }
   }
 
+  /// Ambil produk per halaman (untuk infinite scroll).
+  /// [sort]: newest | price_asc | price_desc | rating.
+  static Future<ProductPage> fetchProductsPage({
+    int page = 1,
+    int perPage = 20,
+    String sort = 'newest',
+    String? query,
+  }) async {
+    final token = await UserService.getToken();
+    if (token == null) {
+      throw Exception("Otorisasi gagal: Pengguna belum login.");
+    }
+
+    final url = Uri.parse("$_baseUrl/products").replace(
+      queryParameters: {
+        'page': '$page',
+        'per_page': '$perPage',
+        'sort': sort,
+        if (query != null && query.trim().isNotEmpty) 'q': query.trim(),
+      },
+    );
+
+    final response = await http.get(
+      url,
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Accept': 'application/json',
+      },
+    );
+    debugPrint("FETCH PRODUCTS PAGE $page => ${response.statusCode}");
+
+    if (response.statusCode != 200) {
+      throw Exception("Gagal memuat produk: ${response.body}");
+    }
+
+    final json = jsonDecode(response.body) as Map<String, dynamic>;
+    final items = (json['data'] as List<dynamic>)
+        .map((e) => Product.fromJson(e as Map<String, dynamic>))
+        .toList();
+    return ProductPage(
+      products: items,
+      currentPage: (json['current_page'] as num).toInt(),
+      lastPage: (json['last_page'] as num).toInt(),
+    );
+  }
+
   static Future<List<Product>> fetchRandomProductsForCurrentUser({
     int count = 6,
   }) async {
@@ -73,6 +135,41 @@ class ProductService {
       debugPrint("Error di fetchRandomProducts: ${e.toString()}");
       return [];
     }
+  }
+
+  /// Cari produk berdasarkan kata kunci; [sort]: newest | price_asc |
+  /// price_desc | rating.
+  static Future<List<Product>> searchProducts(
+    String query, {
+    String sort = 'newest',
+  }) async {
+    final token = await UserService.getToken();
+    if (token == null) {
+      throw Exception("Otorisasi gagal: Pengguna belum login.");
+    }
+    final url = Uri.parse("$_baseUrl/products").replace(
+      queryParameters: {
+        if (query.trim().isNotEmpty) 'q': query.trim(),
+        'sort': sort,
+      },
+    );
+    final response = await http
+        .get(
+          url,
+          headers: {
+            'Authorization': 'Bearer $token',
+            'Accept': 'application/json',
+          },
+        )
+        .timeout(const Duration(seconds: 15));
+    debugPrint("SEARCH PRODUCTS '$query' $sort => ${response.statusCode}");
+    if (response.statusCode != 200) {
+      throw Exception("Gagal mencari produk: ${response.body}");
+    }
+    final data = jsonDecode(response.body) as List<dynamic>;
+    return data
+        .map((e) => Product.fromJson(e as Map<String, dynamic>))
+        .toList();
   }
 
   static Future<List<Product>> fetchTrendingProducts() async {

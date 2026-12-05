@@ -1,6 +1,7 @@
 class Product {
   final int id;
   final int shopId; 
+  final int sellerId;
   final String name;
   final String description;
   final double price;
@@ -12,12 +13,14 @@ class Product {
   final bool hasPurchased;
   final bool hasReviewed;
   final double averageRating;
-  final String? shopImage; 
+  final int ratingCount;
+  final String? shopImage;
   final String? imageUrl;
 
   Product({
     required this.id,
     required this.shopId, 
+    this.sellerId = 0,
     required this.name,
     required this.description,
     required this.price,
@@ -28,7 +31,8 @@ class Product {
     this.hasPurchased = false,
     this.hasReviewed = false,
     this.averageRating = 0.0,
-    this.shopImage, 
+    this.ratingCount = 0,
+    this.shopImage,
     this.imageUrl,
   });
 
@@ -44,6 +48,7 @@ class Product {
     return Product(
       id: json['id'],
       shopId: json['shop_id'] ?? 0, 
+      sellerId: json['user_id'] ?? json['user']?['id'] ?? 0,
       name: json['name'] ?? '',
       description: json['description'] ?? '',
       price: parsedPrice,
@@ -56,6 +61,7 @@ class Product {
       hasReviewed: json['has_reviewed'] ?? false,
       imageUrl: json['image_url'],
       averageRating: parsedAverageRating,
+      ratingCount: (json['ratings_count'] as num?)?.toInt() ?? 0,
     );
   }
 

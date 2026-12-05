@@ -54,3 +54,39 @@ class UserChat {
   }
 }
 
+
+
+/// Kontak di daftar chat beserta pesan terakhirnya.
+class ChatContact {
+  final int id;
+  final String name;
+  final String email;
+  final String? image;
+  final String? lastMessage;
+  final DateTime? lastMessageAt;
+  final bool lastMessageMine;
+
+  ChatContact({
+    required this.id,
+    required this.name,
+    required this.email,
+    this.image,
+    this.lastMessage,
+    this.lastMessageAt,
+    this.lastMessageMine = false,
+  });
+
+  factory ChatContact.fromJson(Map<String, dynamic> json) {
+    return ChatContact(
+      id: json['id'] ?? 0,
+      name: json['name'] ?? 'Unknown',
+      email: json['email'] ?? '-',
+      image: json['image'] as String?,
+      lastMessage: json['last_message'] as String?,
+      lastMessageAt: json['last_message_at'] != null
+          ? DateTime.tryParse(json['last_message_at'].toString())
+          : null,
+      lastMessageMine: json['last_message_mine'] == true,
+    );
+  }
+}

@@ -1,5 +1,6 @@
+import 'package:eggsplore/constants/api_config.dart';
 class ImageHelper {
-  static const String _androidEmulatorUrl = "http://10.0.2.2:8000";
+  static const String _androidEmulatorUrl = ApiConfig.serverUrl;
 
   static String getImageUrl(String? imagePath) {
     if (imagePath == null || imagePath.isEmpty) {

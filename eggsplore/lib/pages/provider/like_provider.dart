@@ -22,6 +22,19 @@ class LikeNotifier extends StateNotifier<Map<int, Like>> {
 
   Like? getLike(int productId) => state[productId];
 
+  /// Tandai produk sebagai disukai bila belum ada di state (dari daftar wishlist).
+  void seedLiked(Iterable<int> productIds) {
+    final next = {...state};
+    var changed = false;
+    for (final id in productIds) {
+      if (!next.containsKey(id)) {
+        next[id] = Like(productId: id, totalLikes: 0, userLiked: true);
+        changed = true;
+      }
+    }
+    if (changed) state = next;
+  }
+
   Future<void> toggleLike(int productId) async {
     try {
       final token = await UserService.getToken();

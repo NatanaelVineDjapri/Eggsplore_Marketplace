@@ -1,3 +1,4 @@
+import 'package:eggsplore/constants/api_config.dart';
 import 'dart:convert';
 import 'package:eggsplore/model/like_model.dart';
 import 'package:eggsplore/model/product.dart';
@@ -5,7 +6,7 @@ import 'package:eggsplore/service/user_service.dart';
 import 'package:http/http.dart' as http;
 
 class LikeService {
-  static const String baseUrl = "http://10.0.2.2:8000/api";
+  static const String baseUrl = ApiConfig.baseUrl;
 
   Future<Like?> toggleLike(int productId, String token) async {
     final url = Uri.parse('$baseUrl/products/$productId/like');

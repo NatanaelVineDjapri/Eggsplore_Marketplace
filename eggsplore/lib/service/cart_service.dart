@@ -1,10 +1,11 @@
+import 'package:eggsplore/constants/api_config.dart';
 import 'dart:convert';
 import 'package:eggsplore/model/cart_item.dart';
 import 'package:http/http.dart' as http;
 import 'user_service.dart';
 
 class CartService {
-  static const String baseUrl = 'http://10.0.2.2:8000/api';
+  static const String baseUrl = ApiConfig.baseUrl;
 
   static Future<List<CartItem>> fetchCart() async {
     final token = await UserService.getToken();

@@ -1,3 +1,4 @@
+import 'package:eggsplore/constants/api_config.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:eggsplore/model/order.dart';
@@ -9,7 +10,7 @@ class CartItemToSend {
 }
 
 class CheckoutService {
-  static const String baseUrl = "http://10.0.2.2:8000/api";
+  static const String baseUrl = ApiConfig.baseUrl;
 
   Future<Order> createOrder({
     required String token,
@@ -17,6 +18,7 @@ class CheckoutService {
     required String receiverName,
     required String receiverPhone,
     required List<CartItemToSend> items,
+    String paymentMethod = 'EggsplorePay',
   }) async {
     final url = Uri.parse('$baseUrl/orders');
 
@@ -24,6 +26,7 @@ class CheckoutService {
       'shipping_address': shippingAddress,
       'receiver_name': receiverName,
       'receiver_phone': receiverPhone,
+      'payment_method': paymentMethod,
       'items': items
           .map(
             (item) => {'product_id': item.productId, 'quantity': item.quantity},

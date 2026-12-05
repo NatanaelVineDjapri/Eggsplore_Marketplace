@@ -1,31 +1,31 @@
+import 'package:eggsplore/constants/api_config.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
-import 'package:eggsplore/model/user.dart';
 import 'package:eggsplore/model/message.dart';
 import 'package:eggsplore/service/user_service.dart';
 
 class MessageService {
-  static const String baseUrl = "http://10.0.2.2:8000/api";
+  static const String baseUrl = ApiConfig.baseUrl;
 
-  static Future<List<User>> _fetchInboxOnce() async {
+  static Future<List<ChatContact>> _fetchInboxOnce() async {
     final token = await UserService.getToken();
     final response = await http.get(
       Uri.parse("$baseUrl/messages/inbox"),
-      headers: {"Authorization": "Bearer $token"},
+      headers: {"Authorization": "Bearer $token", "Accept": "application/json"},
     );
 
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
       final List<dynamic> contactsJson = data['contacts'];
-      return contactsJson.map((c) => User.fromJson(c)).toList();
+      return contactsJson.map((c) => ChatContact.fromJson(c)).toList();
     } else {
       throw Exception("Gagal fetch inbox: ${response.body}");
     }
   }
 
-  static Stream<List<User>> watchInbox() {
-    final controller = StreamController<List<User>>();
+  static Stream<List<ChatContact>> watchInbox() {
+    final controller = StreamController<List<ChatContact>>();
     Timer? timer;
 
     final fetch = () async {

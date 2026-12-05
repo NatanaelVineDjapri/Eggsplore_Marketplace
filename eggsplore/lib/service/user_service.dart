@@ -1,10 +1,11 @@
+import 'package:eggsplore/constants/api_config.dart';
 import 'dart:convert';
 import 'package:eggsplore/model/user.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 class UserService {
-  static const String baseUrl = "http://10.0.2.2:8000/api";
+  static const String baseUrl = ApiConfig.baseUrl;
 
   // ---------- TOKEN MANAGEMENT ----------
   static Future<void> saveToken(String token) async {

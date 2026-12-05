@@ -12,18 +12,19 @@ class CheckoutParams {
   final String receiverName;
   final String receiverPhone;
   final List<CartItemToSend> items;
-  
+  final String paymentMethod;
+
   CheckoutParams({
     required this.shippingAddress,
     required this.receiverName,
     required this.receiverPhone,
     required this.items,
+    this.paymentMethod = 'EggsplorePay',
   });
 }
 
 // Notifier yang menjadi "otak" proses
 class CheckoutNotifier extends AsyncNotifier<Order?> {
-  
   @override
   Future<Order?> build() async {
     // State awal adalah null, karena belum ada order yang dibuat
@@ -34,7 +35,7 @@ class CheckoutNotifier extends AsyncNotifier<Order?> {
     // Ambil service dan token
     final checkoutService = ref.read(checkoutServiceProvider);
     // Asumsi Anda punya cara untuk mengambil token, misal dari UserService
-    final token = await UserService.getToken(); 
+    final token = await UserService.getToken();
     if (token == null) {
       throw Exception("User tidak login.");
     }
@@ -48,6 +49,7 @@ class CheckoutNotifier extends AsyncNotifier<Order?> {
         receiverName: params.receiverName,
         receiverPhone: params.receiverPhone,
         items: params.items,
+        paymentMethod: params.paymentMethod,
       );
       state = AsyncData(newOrder); // Jika berhasil, simpan order baru di state
     } catch (e, stackTrace) {

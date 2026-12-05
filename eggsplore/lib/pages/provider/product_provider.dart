@@ -42,3 +42,9 @@ final myProductsProvider = FutureProvider<List<Product>>((ref) async {
 final reviewsProvider = FutureProvider.autoDispose.family<List<Review>, int>((ref, productId) async {
   return ProductService.fetchReviews(productId);
 });
+
+/// Hasil pencarian produk: argumen (kata kunci, urutan).
+final searchProductsProvider = FutureProvider.autoDispose
+    .family<List<Product>, (String, String)>((ref, args) {
+      return ProductService.searchProducts(args.$1, sort: args.$2);
+    });

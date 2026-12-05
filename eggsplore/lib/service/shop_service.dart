@@ -1,5 +1,5 @@
+import 'package:eggsplore/constants/api_config.dart';
 import 'dart:convert';
-import 'package:eggsplore/model/product.dart';
 import 'package:eggsplore/model/shop.dart';
 import 'package:eggsplore/model/shop_with_products.dart';
 import 'package:eggsplore/service/user_service.dart';
@@ -7,7 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 class ShopService {
-  static const String baseUrl = "http://10.0.2.2:8000/api";
+  static const String baseUrl = ApiConfig.baseUrl;
 
   static Future<Shop?> getMyShop() async {
     final token = await UserService.getToken();
@@ -76,7 +76,6 @@ class ShopService {
         headers: {
            "Authorization": "Bearer $token",
           "Accept": "application/json",
-          "Accept": "application/json",
         },
       );
 
@@ -92,5 +91,30 @@ class ShopService {
       debugPrint("Error fetching shop by id: $e");
       throw Exception('Terjadi kesalahan saat mengambil data toko.');
     }
+  }
+
+  /// Cari toko (nama, deskripsi, alamat). Kata kunci kosong -> semua toko.
+  static Future<List<Shop>> searchShops(String query) async {
+    final token = await UserService.getToken();
+    if (token == null) throw Exception('Pengguna belum login.');
+
+    final q = query.trim();
+    final url = q.isEmpty
+        ? Uri.parse('$baseUrl/shops')
+        : Uri.parse('$baseUrl/search').replace(queryParameters: {'q': q});
+    final response = await http.get(
+      url,
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Accept': 'application/json',
+      },
+    );
+    debugPrint("SEARCH SHOPS '$q' => ${response.statusCode}");
+    if (response.statusCode != 200) {
+      throw Exception('Gagal mencari toko (${response.statusCode})');
+    }
+    final body = jsonDecode(response.body);
+    final list = (q.isEmpty ? body : body['shops']) as List<dynamic>;
+    return list.map((e) => Shop.fromJson(e as Map<String, dynamic>)).toList();
   }
 }

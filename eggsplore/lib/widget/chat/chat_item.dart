@@ -1,86 +1,134 @@
+import 'package:eggsplore/constants/colors.dart';
 import 'package:eggsplore/helper/image_helper.dart';
+import 'package:eggsplore/model/message.dart';
 import 'package:eggsplore/pages/chat_account_page.dart';
 import 'package:flutter/material.dart';
 
-import 'package:eggsplore/constants/colors.dart';
+const _months = [
+  'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
+  'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
+];
 
+/// Waktu singkat gaya aplikasi chat: jam (hari ini), "Kemarin", atau tanggal.
+String chatTimeLabel(DateTime? t) {
+  if (t == null) return '';
+  final l = t.toLocal();
+  final now = DateTime.now();
+  final today = DateTime(now.year, now.month, now.day);
+  final day = DateTime(l.year, l.month, l.day);
+  final diff = today.difference(day).inDays;
+  if (diff == 0) {
+    return '${l.hour.toString().padLeft(2, '0')}:${l.minute.toString().padLeft(2, '0')}';
+  }
+  if (diff == 1) return 'Kemarin';
+  return '${l.day} ${_months[l.month - 1]}';
+}
+
+/// Satu baris percakapan di daftar chat.
 class ChatItem extends StatelessWidget {
-  final int userId;
-  final String name;
-  final String username;
-  final String? imagePath;
+  final ChatContact contact;
 
-  const ChatItem({
-    super.key,
-    required this.userId,
-    required this.name,
-    required this.username,
-    this.imagePath,
-  });
+  const ChatItem({super.key, required this.contact});
 
   @override
   Widget build(BuildContext context) {
-    // Dapatkan URL absolut
-    final String imageUrl = ImageHelper.getImageUrl(imagePath);
-    final bool hasImage = imageUrl.isNotEmpty;
+    final String imageUrl = ImageHelper.getImageUrl(contact.image);
+    final hasImage = imageUrl.isNotEmpty;
+    final preview = contact.lastMessage == null
+        ? 'Mulai percakapan'
+        : '${contact.lastMessageMine ? 'Kamu: ' : ''}${contact.lastMessage}';
 
-    return GestureDetector(
+    return InkWell(
       onTap: () {
         Navigator.push(
           context,
           MaterialPageRoute(
             builder: (context) =>
-                ChatDetailPage(userId: userId, username: name),
+                ChatDetailPage(userId: contact.id, username: contact.name),
           ),
         );
       },
-      child: Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
-            child: Row(
-              children: [
-                CircleAvatar(
-                  radius: 24,
-                  backgroundColor: Colors.grey.shade300,
-                  backgroundImage: hasImage
-                      ? NetworkImage(imageUrl) as ImageProvider
-                      : null,
-                  child: !hasImage
-                      ? Text(
-                          name[0].toUpperCase(),
-                          style: const TextStyle(
-                            color: AppColors.primary,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        )
-                      : null,
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        child: Row(
+          children: [
+            ClipOval(
+              child: Container(
+                width: 50,
+                height: 50,
+                color: AppColors.primary.withValues(alpha: 0.2),
+                alignment: Alignment.center,
+                child: hasImage
+                    ? Image.network(
+                        imageUrl,
+                        width: 50,
+                        height: 50,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) => _Initial(contact.name),
+                      )
+                    : _Initial(contact.name),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
                     children: [
-                      Text(
-                        name,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
+                      Expanded(
+                        child: Text(
+                          contact.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.ink,
+                          ),
                         ),
                       ),
+                      const SizedBox(width: 8),
                       Text(
-                        username,
-                        style: const TextStyle(color: Colors.grey),
+                        chatTimeLabel(contact.lastMessageAt),
+                        style: const TextStyle(
+                          fontSize: 11.5,
+                          color: AppColors.muted,
+                        ),
                       ),
                     ],
                   ),
-                ),
-              ],
+                  const SizedBox(height: 3),
+                  Text(
+                    preview,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: AppColors.muted,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-          Container(height: 1, color: Colors.grey),
-        ],
+          ],
+        ),
       ),
     );
   }
+}
+
+class _Initial extends StatelessWidget {
+  final String name;
+  const _Initial(this.name);
+
+  @override
+  Widget build(BuildContext context) => Text(
+    name.isNotEmpty ? name[0].toUpperCase() : '?',
+    style: const TextStyle(
+      fontSize: 18,
+      fontWeight: FontWeight.w800,
+      color: AppColors.ink,
+    ),
+  );
 }

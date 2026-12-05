@@ -1,7 +1,7 @@
-import 'package:eggsplore/constants/sizes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:eggsplore/pages/provider/cart_provider.dart';
+import 'package:eggsplore/constants/colors.dart';
 
 class AddToCartButton extends ConsumerWidget {
   final int productId;
@@ -15,13 +15,13 @@ class AddToCartButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    const addIconSize = Appsized.iconLg;
-    final addContainerDimension = addIconSize + 12.0;
+    const addIconSize = 18.0;
+    const addContainerDimension = 28.0;
 
     return ClipRRect(
-      borderRadius: BorderRadius.circular(Appsized(context).sm),
+      borderRadius: BorderRadius.circular(8),
       child: Material(
-        color: Colors.orange,
+        color: AppColors.primary,
         child: InkWell(
           onTap: () async {
             try {
@@ -41,7 +41,7 @@ class AddToCartButton extends ConsumerWidget {
             width: addContainerDimension,
             height: addContainerDimension,
             child: const Center(
-              child: Icon(Icons.add, color: Colors.white, size: addIconSize),
+              child: Icon(Icons.add, color: AppColors.ink, size: addIconSize),
             ),
           ),
         ),

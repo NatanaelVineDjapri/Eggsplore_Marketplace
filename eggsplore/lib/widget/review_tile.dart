@@ -1,57 +1,88 @@
-import 'package:eggsplore/constants/sizes.dart';
+import 'package:eggsplore/constants/colors.dart';
 import 'package:eggsplore/helper/image_helper.dart';
 import 'package:flutter/material.dart';
 import '../model/review.dart';
 
+/// Satu ulasan pembeli: avatar, nama, bintang, komentar.
 class ReviewTile extends StatelessWidget {
   final Review review;
-  const ReviewTile({super.key, required this.review});
+  final bool showDivider;
+  const ReviewTile({super.key, required this.review, this.showDivider = true});
 
   @override
   Widget build(BuildContext context) {
-    final size = Appsized(context);
     final String imageUrl = ImageHelper.getImageUrl(review.userAvatar);
-    print("Mencoba memuat gambar dari URL: $imageUrl");
+    final initial = review.userName.isNotEmpty
+        ? review.userName[0].toUpperCase()
+        : '?';
 
     return Container(
-      padding: EdgeInsets.fromLTRB(size.sm, size.md, size.md, size.md),
+      padding: const EdgeInsets.symmetric(vertical: 12),
       decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: Colors.grey.shade200)),
+        border: showDivider
+            ? const Border(bottom: BorderSide(color: AppColors.border))
+            : null,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              CircleAvatar(
-                backgroundImage: imageUrl.isNotEmpty
-                    ? NetworkImage(imageUrl)
-                    : null,
-                // child: imageUrl.isEmpty ? const Icon(Icons.person) : null,
+              ClipOval(
+                child: Container(
+                  width: 32,
+                  height: 32,
+                  color: AppColors.primary.withValues(alpha: 0.2),
+                  alignment: Alignment.center,
+                  child: imageUrl.isNotEmpty
+                      ? Image.network(
+                          imageUrl,
+                          width: 32,
+                          height: 32,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => Text(
+                            initial,
+                            style: const TextStyle(fontWeight: FontWeight.w800),
+                          ),
+                        )
+                      : Text(
+                          initial,
+                          style: const TextStyle(fontWeight: FontWeight.w800),
+                        ),
+                ),
               ),
-              const SizedBox(width: 12),
-              Text(
-                review.userName,
-                style: const TextStyle(fontWeight: FontWeight.bold),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  review.userName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
+              for (var i = 0; i < 5; i++)
+                Icon(
+                  i < review.rating
+                      ? Icons.star_rounded
+                      : Icons.star_outline_rounded,
+                  color: i < review.rating ? AppColors.primary : AppColors.border,
+                  size: 16,
+                ),
             ],
           ),
-          const SizedBox(height: 8),
-          Row(
-            children: List.generate(5, (index) {
-              return Icon(
-                index < review.rating ? Icons.star : Icons.star_border,
-                color: Colors.amber,
-                size: 20,
-              );
-            }),
-          ),
-          if (review.comment != null && review.comment!.isNotEmpty)
+          if (review.comment != null && review.comment!.trim().isNotEmpty)
             Padding(
-              padding: const EdgeInsets.only(top: 8.0),
+              padding: const EdgeInsets.only(top: 8),
               child: Text(
                 review.comment!,
-                style: TextStyle(color: Colors.grey.shade800),
+                style: const TextStyle(
+                  fontSize: 13,
+                  height: 1.4,
+                  color: AppColors.ink,
+                ),
               ),
             ),
         ],

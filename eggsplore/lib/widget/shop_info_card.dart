@@ -1,123 +1,177 @@
-import 'package:eggsplore/helper/image_helper.dart';
+import 'package:eggsplore/constants/colors.dart';
+import 'package:eggsplore/constants/images.dart';
+import 'package:eggsplore/model/shop.dart';
 import 'package:flutter/material.dart';
-import 'package:eggsplore/constants/text_style.dart';
 
+/// Header Toko Saya: amber bermotif buah, avatar, nama, deskripsi,
+/// dan tombol edit info toko.
 class ShopInfoCard extends StatelessWidget {
-  final String shopName;
-  final String description;
-  final String followers;
-  final String buyers;
-  final String rating;
-  final String imagePath;
+  final Shop shop;
   final VoidCallback onModify;
 
-  const ShopInfoCard({
-    super.key,
-    required this.shopName,
-    required this.description,
-    required this.followers,
-    required this.buyers,
-    required this.rating,
-    required this.imagePath,
-    required this.onModify,
-  });
+  const ShopInfoCard({super.key, required this.shop, required this.onModify});
 
   @override
   Widget build(BuildContext context) {
+    final hasImage = shop.image.isNotEmpty;
     return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      color: AppColors.primary,
+      child: Stack(
         children: [
-          CircleAvatar(
-            radius: 40,
-            backgroundImage: imagePath.isNotEmpty
-                ? NetworkImage(imagePath)
-                : null,
-            backgroundColor: Colors.grey[200],
-            child: imagePath.isEmpty
-                ? Icon(Icons.storefront, size: 40, color: Colors.grey[400])
-                : null,
+          Positioned.fill(
+            child: Image.asset(
+              AppImages.shopPattern,
+              fit: BoxFit.cover,
+              alignment: Alignment.topCenter,
+            ),
           ),
-          const SizedBox(width: 16),
-          Expanded(
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              4,
+              MediaQuery.of(context).padding.top + 4,
+              12,
+              18,
+            ),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  shopName,
-                  style: AppTextStyle.shopTitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  description,
-                  style: AppTextStyle.description.copyWith(
-                    color: Colors.black54,
-                  ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 12),
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    _buildStat('Followers', followers),
-                    _buildStat('Buyers', buyers),
-                    _buildStat(
-                      'Rating',
-                      rating,
-                      icon: Icons.star,
-                      iconColor: Colors.amber,
+                    IconButton(
+                      onPressed: () => Navigator.maybePop(context),
+                      icon: const Icon(
+                        Icons.arrow_back_rounded,
+                        color: AppColors.ink,
+                      ),
+                    ),
+                    const Expanded(
+                      child: Text(
+                        'Toko Saya',
+                        style: TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.ink,
+                        ),
+                      ),
+                    ),
+                    TextButton.icon(
+                      onPressed: onModify,
+                      icon: const Icon(Icons.edit_outlined, size: 17),
+                      label: const Text('Edit'),
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppColors.ink,
+                        backgroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        minimumSize: const Size(0, 34),
+                        textStyle: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
                     ),
                   ],
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(left: 12, top: 6),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(2.5),
+                        decoration: const BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                        ),
+                        child: ClipOval(
+                          child: Container(
+                            width: 64,
+                            height: 64,
+                            color: AppColors.canvas,
+                            child: hasImage
+                                ? Image.network(
+                                    shop.image,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, _, _) =>
+                                        const _ShopIcon(),
+                                  )
+                                : const _ShopIcon(),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              shop.name,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w900,
+                                color: AppColors.ink,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.location_on_outlined,
+                                  size: 14,
+                                  color: AppColors.ink.withValues(alpha: 0.75),
+                                ),
+                                const SizedBox(width: 2),
+                                Expanded(
+                                  child: Text(
+                                    shop.address.isEmpty
+                                        ? 'Alamat belum diisi'
+                                        : shop.address,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 12.5,
+                                      color: AppColors.ink.withValues(
+                                        alpha: 0.8,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            if (shop.description.trim().isNotEmpty) ...[
+                              const SizedBox(height: 6),
+                              Text(
+                                shop.description,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  height: 1.3,
+                                  color: AppColors.ink.withValues(alpha: 0.85),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
           ),
-          InkWell(
-            onTap: onModify,
-            child: const Padding(
-              padding: EdgeInsets.all(8.0),
-              child: Icon(Icons.edit_note, color: Colors.grey, size: 28),
-            ),
-          ),
         ],
       ),
     );
   }
+}
 
-  Widget _buildStat(
-    String label,
-    String value, {
-    IconData? icon,
-    Color? iconColor,
-  }) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Row(
-          children: [
-            if (icon != null) Icon(icon, size: 16, color: iconColor),
-            if (icon != null) const SizedBox(width: 4),
-            Text(value, style: AppTextStyle.shopStatsValue),
-          ],
-        ),
-        const SizedBox(height: 2),
-        Text(label, style: AppTextStyle.shopStatsLabel),
-      ],
-    );
-  }
+class _ShopIcon extends StatelessWidget {
+  const _ShopIcon();
+  @override
+  Widget build(BuildContext context) =>
+      const Icon(Icons.storefront_rounded, size: 30, color: AppColors.muted);
 }

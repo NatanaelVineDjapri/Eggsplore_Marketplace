@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:eggsplore/app_routes.dart';
 import 'package:eggsplore/pages/search_page.dart';
+import 'package:eggsplore/constants/colors.dart';
 
 class TopBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
@@ -10,7 +11,7 @@ class TopBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     return AppBar(
-      backgroundColor: Colors.orange,
+      backgroundColor: AppColors.primary,
       elevation: 0,
       title: Text(title),
       leading: IconButton(

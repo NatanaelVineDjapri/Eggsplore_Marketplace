@@ -1,108 +1,141 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:eggsplore/model/cart_item.dart';
 import 'package:eggsplore/constants/colors.dart';
-import 'package:eggsplore/pages/checkout_page.dart'; // Import halaman checkout
+import 'package:eggsplore/pages/checkout_page.dart';
+import 'package:eggsplore/widget/chart/cart_checkbox.dart';
 
+/// Bar bawah keranjang: pilih semua, total harga, tombol Checkout.
 class CartBottomBar extends StatelessWidget {
   final double totalPrice;
   final List<CartItem> selectedItems;
-  final Color primaryColor;
+  final bool allSelected;
+  final ValueChanged<bool> onToggleSelectAll;
 
   const CartBottomBar({
     super.key,
     required this.totalPrice,
     required this.selectedItems,
-    required this.primaryColor,
+    required this.allSelected,
+    required this.onToggleSelectAll,
   });
 
-  final Color priceColor = const Color(0xFFE52C2D);
-
-  String formatRupiah(double amount) {
-    final String str = amount.toStringAsFixed(0);
-    return "Rp ${str.replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]}.')}";
-  }
+  static final NumberFormat _rupiah = NumberFormat('#,###', 'id_ID');
 
   @override
   Widget build(BuildContext context) {
+    final enabled = selectedItems.isNotEmpty;
+    // Jumlah barang = total kuantitas dari semua item terpilih.
+    final totalQty = selectedItems.fold<int>(0, (s, i) => s + i.quantity);
+
     return Container(
-      height: 80,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(
-        color: AppColors.primary,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.3),
-            spreadRadius: 1,
-            blurRadius: 5,
-            offset: const Offset(0, -1),
-          ),
-        ],
+      padding: const EdgeInsets.fromLTRB(6, 8, 12, 8),
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        border: Border(top: BorderSide(color: AppColors.border)),
       ),
       child: Row(
         children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                "Total harga (${selectedItems.length} barang):",
-                style: const TextStyle(fontSize: 12, color: Colors.white),
-              ),
-              Text(
-                formatRupiah(totalPrice),
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: priceColor,
-                ),
-              ),
-            ],
+          CartCheckbox(value: allSelected, onChanged: onToggleSelectAll),
+          const Text(
+            'Semua',
+            style: TextStyle(fontSize: 13, color: AppColors.ink),
           ),
           const Spacer(),
+          Text(
+            'Rp${_rupiah.format(totalPrice)}',
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w800,
+              color: AppColors.ink,
+            ),
+          ),
+          const SizedBox(width: 12),
           SizedBox(
-            height: 45,
+            height: 40,
             child: ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: selectedItems.isEmpty
-                    ? Colors.grey
-                    : primaryColor,
-                elevation: 0,
-                shadowColor: Colors.transparent,
-                overlayColor: primaryColor.withOpacity(0.1),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8.0),
+                backgroundColor: AppColors.primary,
+                foregroundColor: AppColors.ink,
+                disabledBackgroundColor: AppColors.primary.withValues(
+                  alpha: 0.4,
                 ),
-                padding: EdgeInsets.zero,
+                disabledForegroundColor: AppColors.ink.withValues(alpha: 0.5),
+                elevation: 0,
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20),
+                ),
               ),
-              onPressed: selectedItems.isEmpty
-                  ? null
-                  : () {
-                      // Navigasi ke CheckoutPage sambil mengirim data barang
+              onPressed: enabled
+                  ? () {
                       Navigator.of(context).push(
                         MaterialPageRoute(
                           builder: (context) =>
                               CheckoutPage(itemsToCheckout: selectedItems),
                         ),
                       );
-                    },
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                child: Text(
-                  "Beli",
-                  style: TextStyle(
-                    color: primaryColor, // Teks Merah/Primary
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
-                  ),
+                    }
+                  : null,
+              child: Text(
+                'Checkout ($totalQty)',
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 14,
                 ),
               ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Baris info jumlah produk terpilih + switch pilih semua.
+class CartSelectionInfo extends StatelessWidget {
+  final int selectedCount;
+  final bool allSelected;
+  final ValueChanged<bool> onToggleSelectAll;
+
+  const CartSelectionInfo({
+    super.key,
+    required this.selectedCount,
+    required this.allSelected,
+    required this.onToggleSelectAll,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final label = selectedCount == 0
+        ? 'Tidak ada produk yang dipilih'
+        : allSelected
+        ? 'Semua produk dipilih'
+        : '$selectedCount produk dipilih';
+
+    return Container(
+      color: AppColors.surface,
+      padding: const EdgeInsets.fromLTRB(12, 0, 4, 0),
+      child: Row(
+        children: [
+          const Icon(Icons.info_outline, size: 16, color: AppColors.muted),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              label,
+              style: const TextStyle(fontSize: 12, color: AppColors.muted),
+            ),
+          ),
+          Transform.scale(
+            scale: 0.75,
+            child: Switch(
+              value: allSelected,
+              onChanged: onToggleSelectAll,
+              activeThumbColor: Colors.white,
+              activeTrackColor: AppColors.primary,
+              inactiveThumbColor: Colors.white,
+              inactiveTrackColor: const Color(0xFFBDBDBD),
+              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
           ),
         ],

@@ -1,10 +1,11 @@
-import 'package:eggsplore/constants/sizes.dart';
+import 'package:eggsplore/constants/colors.dart';
+import 'package:eggsplore/model/shop_products_args.dart';
 import 'package:eggsplore/pages/provider/product_provider.dart';
 import 'package:eggsplore/widget/product.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:eggsplore/model/shop_products_args.dart'; // SESUAIKAN PATH INI!
 
+/// "Lainnya di toko ini": produk lain dari toko yang sama.
 class ShopProductsSection extends ConsumerWidget {
   final int shopId;
   final int currentProductId;
@@ -23,48 +24,54 @@ class ShopProductsSection extends ConsumerWidget {
       ),
     );
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          "Lainnya di toko ini",
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+    return shopProductsAsync.when(
+      loading: () => const Padding(
+        padding: EdgeInsets.all(20),
+        child: Center(
+          child: CircularProgressIndicator(color: AppColors.primary),
         ),
-        // Jarak dikurangi dari 16 menjadi 8
-        const SizedBox(height: 8),
-        shopProductsAsync.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (err, stack) => Text('Gagal memuat produk toko: $err'),
-          data: (products) {
-            if (products.isEmpty) {
-              return const Text("Tidak ada produk lain di toko ini.");
-            }
-
-            return GridView.builder(
+      ),
+      error: (err, stack) => const SizedBox.shrink(),
+      data: (products) {
+        if (products.isEmpty) return const SizedBox.shrink();
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(2, 0, 2, 10),
+              child: Text(
+                'Lainnya di toko ini',
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.ink,
+                ),
+              ),
+            ),
+            GridView.builder(
               shrinkWrap: true,
               primary: false,
-
-              scrollDirection: Axis.vertical,
+              padding: EdgeInsets.zero,
               itemCount: products.length,
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
-                crossAxisSpacing: 16.0,
-                mainAxisSpacing: 1.0,
-                childAspectRatio: 0.7,
+                crossAxisSpacing: 8,
+                mainAxisSpacing: 8,
+                childAspectRatio: 0.64,
               ),
               itemBuilder: (context, index) {
-                final shopProduct = products[index];
+                final p = products[index];
                 return ProductCard(
-                  productId: shopProduct.id,
-                  name: shopProduct.name,
-                  price: shopProduct.price,
-                  image: shopProduct.image,
+                  productId: p.id,
+                  name: p.name,
+                  price: p.price,
+                  image: p.image,
                 );
               },
-            );
-          },
-        ),
-      ],
+            ),
+          ],
+        );
+      },
     );
   }
 }

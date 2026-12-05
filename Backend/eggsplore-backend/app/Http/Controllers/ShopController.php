@@ -21,7 +21,9 @@ class ShopController extends Controller
             return response()->json(['message' => 'Toko tidak ditemukan'], 404);
         }
 
-        return response()->json(['data' => $shop]);
+        $data = $this->withStats($shop);
+
+        return response()->json(['data' => $data]);
     }
 
     public function makeShop(Request $request){
@@ -93,6 +95,26 @@ class ShopController extends Controller
             return response()->json(['message' => 'User does not have a shop'], 404);
         }
 
-        return response()->json($shop);
+        return response()->json($this->withStats($shop));
+    }
+
+    /** Data toko + statistik (produk, terjual, rating). */
+    private function withStats(Shop $shop): array
+    {
+        $productIds = $shop->products()->pluck('id');
+        $ratings = \App\Models\Rating::whereIn('product_id', $productIds);
+
+        // Terjual: item pada pesanan yang tidak dibatalkan / belum menunggu.
+        $sold = \App\Models\OrderItem::whereIn('product_id', $productIds)
+            ->whereHas('order', fn ($q) => $q->whereIn('status', ['paid', 'on_process', 'sent', 'delivered', 'completed']))
+            ->sum('quantity');
+
+        $data = $shop->toArray();
+        $data['products_count'] = $productIds->count();
+        $data['sold_count'] = (int) $sold;
+        $data['rating_count'] = (clone $ratings)->count();
+        $data['average_rating'] = round((float) (clone $ratings)->avg('rating'), 1);
+
+        return $data;
     }
 }

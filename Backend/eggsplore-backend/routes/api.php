@@ -10,6 +10,7 @@ use App\Http\Controllers\LikeController;
 use App\Http\Controllers\BalanceController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\OrderController;
 
 Route::post('register', [AuthController::class, 'register']);
 Route::get('users', [AuthController::class, 'allUsers']);
@@ -54,6 +55,13 @@ Route::middleware('auth:sanctum')->group(function() {
     Route::delete('/cart/{itemId}', [CartController::class, 'removeCart']);
 
     Route::post('/orders', [CheckoutController::class, 'store']);
+    Route::get('/orders', [OrderController::class, 'index']);
+    Route::get('/orders/summary', [OrderController::class, 'summary']);
+    Route::get('/orders/{id}', [OrderController::class, 'show']);
+    Route::post('/orders/{id}/cancel', [OrderController::class, 'cancel']);
+    Route::post('/orders/{id}/receive', [OrderController::class, 'receive']);
+    Route::post('/orders/{id}/advance', [OrderController::class, 'advance']);
+    Route::post('/order-items/{id}/review', [OrderController::class, 'review']);
 
     Route::get('/search', [SearchController::class, 'search']);
 

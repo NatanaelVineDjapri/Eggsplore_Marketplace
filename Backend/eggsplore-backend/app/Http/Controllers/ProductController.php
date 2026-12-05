@@ -11,10 +11,62 @@ use Illuminate\Http\JsonResponse;
 
 class ProductController extends Controller
 {
-    public function index()
+    /**
+     * Daftar produk.
+     *
+     * Query (semua opsional):
+     *  - page, per_page : aktifkan pagination (default 20, maks 50). Respons jadi
+     *                     {data, current_page, last_page, per_page, total}.
+     *  - q              : cari berdasarkan nama produk.
+     *  - sort           : newest (default saat paginated) | price_asc | price_desc | rating.
+     *
+     * Tanpa `page`, respons tetap berupa array lengkap (kompatibel dengan klien lama).
+     */
+    public function index(Request $request)
     {
-        $products = Product::with('user')->get();
-        return response()->json($products);
+        $query = Product::with('user')
+            ->withAvg('ratings as average_rating', 'rating')
+            ->withCount('ratings');
+
+        $keyword = trim((string) $request->query('q', ''));
+        if ($keyword !== '') {
+            $query->where('name', 'like', '%' . $keyword . '%');
+        }
+
+        $paginated = $request->has('page');
+        $sort = $request->query('sort', $paginated ? 'newest' : null);
+
+        match ($sort) {
+            'price_asc'  => $query->orderBy('price')->orderBy('id'),
+            'price_desc' => $query->orderByDesc('price')->orderBy('id'),
+            'rating'     => $query->orderByDesc('average_rating')->orderByDesc('id'),
+            'newest'     => $query->orderByDesc('id'),
+            default      => null,
+        };
+
+        if (!$paginated) {
+            return response()->json(
+                $query->get()->map(fn ($p) => $this->withRounded($p))->values()
+            );
+        }
+
+        $perPage = max(1, min(50, (int) $request->query('per_page', 20)));
+        $page = $query->paginate($perPage);
+
+        return response()->json([
+            'data'         => $page->getCollection()->map(fn ($p) => $this->withRounded($p))->values(),
+            'current_page' => $page->currentPage(),
+            'last_page'    => $page->lastPage(),
+            'per_page'     => $page->perPage(),
+            'total'        => $page->total(),
+        ]);
+    }
+
+    /** Rata-rata rating dari AVG() bisa berupa string/null; jadikan angka 1 desimal. */
+    private function withRounded(Product $product): Product
+    {
+        $product->average_rating = round((float) $product->average_rating, 1);
+        return $product;
     }
 
     public function showProduct($id)
@@ -183,7 +235,17 @@ class ProductController extends Controller
             return response()->json(['message' => 'Anda sudah memberikan ulasan untuk produk ini.'], 403);
         }
 
+        // Kolom order_item_id wajib: ikat ulasan ke item pesanan selesai yang belum diulas.
+        $orderItem = \App\Models\OrderItem::where('product_id', $product->id)
+            ->whereHas('order', fn ($q) => $q->where('user_id', Auth::id())->where('status', 'completed'))
+            ->whereNotIn('id', Rating::select('order_item_id'))
+            ->first();
+        if (!$orderItem) {
+            return response()->json(['message' => 'Tidak ada pesanan yang bisa diulas.'], 403);
+        }
+
         $rating = Rating::create([
+            'order_item_id' => $orderItem->id,
             'product_id' => $product->id,
             'user_id' => Auth::id(),
             'rating' => $request->rating,

@@ -41,7 +41,21 @@ class MessageController extends Controller
             $users = $this->searchUsers($search);
         }
 
-        $contacts = $this->getContacts();
+        $me = Auth::id();
+        // Tambahkan pesan terakhir tiap kontak, urut dari yang terbaru.
+        $contacts = $this->getContacts()->map(function ($c) use ($me) {
+            $last = Message::where(function ($q) use ($me, $c) {
+                $q->where('sender_id', $me)->where('receiver_id', $c->id);
+            })->orWhere(function ($q) use ($me, $c) {
+                $q->where('sender_id', $c->id)->where('receiver_id', $me);
+            })->latest('created_at')->first();
+
+            $arr = $c->toArray();
+            $arr['last_message'] = $last?->message;
+            $arr['last_message_at'] = $last?->created_at?->toIso8601String();
+            $arr['last_message_mine'] = $last ? (int) $last->sender_id === (int) $me : false;
+            return $arr;
+        })->sortByDesc('last_message_at')->values();
 
         return response()->json([
             'contacts' => $contacts,

@@ -21,6 +21,7 @@ class CheckoutController extends Controller
             'shipping_address' => 'required|string|max:255',
             'receiver_name'    => 'required|string|max:255',
             'receiver_phone'   => 'required|string|max:20',
+            'payment_method'   => 'nullable|in:EggsplorePay,COD',
             'items'            => 'required|array|min:1',
             'items.*.product_id' => 'required|integer|exists:products,id',
             'items.*.quantity'   => 'required|integer|min:1',
@@ -32,9 +33,11 @@ class CheckoutController extends Controller
 
         $user = $request->user();
         $items = $request->input('items');
+        $paymentMethod = $request->input('payment_method', 'EggsplorePay');
+        $isCod = $paymentMethod === 'COD';
 
         try {
-            return DB::transaction(function () use ($user, $items, $request) {
+            return DB::transaction(function () use ($user, $items, $request, $paymentMethod, $isCod) {
                 
                 $itemsSubtotal = 0;
                 $productDetailsForOrder = [];
@@ -63,7 +66,8 @@ class CheckoutController extends Controller
                 $serviceFee = max(2000, $itemsSubtotal * 0.025);
                 $totalAmount = $itemsSubtotal + $shippingFee + $serviceFee;
 
-                if ($user->balance < $totalAmount) {
+                // COD dibayar di tempat, jadi saldo tidak diperiksa / dipotong.
+                if (!$isCod && $user->balance < $totalAmount) {
                     return response()->json(['message' => 'Saldo tidak mencukupi.'], 402);
                 }
                 
@@ -78,7 +82,9 @@ class CheckoutController extends Controller
                 foreach ($items as $item) {
                     Product::find($item['product_id'])->decrement('stock', $item['quantity']);
                 }
-                $user->decrement('balance', $totalAmount);
+                if (!$isCod) {
+                    $user->decrement('balance', $totalAmount);
+                }
 
                 $order = Order::create([
                     'user_id' => $user->id,
@@ -89,8 +95,9 @@ class CheckoutController extends Controller
                     'shipping_address' => $request->shipping_address,
                     'receiver_name'    => $request->receiver_name,
                     'receiver_phone'   => $request->receiver_phone,
-                    'payment_method' => 'EggsplorePay',
-                    'status' => 'paid',
+                    'payment_method' => $paymentMethod,
+                    // COD baru dibayar saat barang tiba, jadi masih 'pending'.
+                    'status' => $isCod ? 'pending' : 'paid',
                 ]);
                 $order->items()->createMany($productDetailsForOrder);
                 
